@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Perjalanan Amir – Hidup Sihat (SDG 3)</title>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--card:#fff;--ink:#14302a;--mute:#5b7168;--g:#1f8a5b;--on:#fff}
+@media (prefers-color-scheme:dark){:root:not([data-theme="light"]){--card:#17261f;--ink:#e6f1ea;--mute:#98b0a4;--g:#3fb67e;--on:#08140f;color-scheme:dark}}
+:root[data-theme="dark"]{--card:#17261f;--ink:#e6f1ea;--mute:#98b0a4;--g:#3fb67e;--on:#08140f;color-scheme:dark}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;background:#a9dcf2;font-family:'Bricolage Grotesque',system-ui,sans-serif;color:#fff;user-select:none;-webkit-user-select:none}
+canvas{position:fixed;inset:0;width:100%;height:100%;touch-action:none;display:block}
+#stage{position:fixed;left:0;top:0;width:100%;height:100%;transform-origin:0 0;overflow:hidden}
+.top{position:fixed;left:0;right:0;top:0;padding:calc(env(safe-area-inset-top,0px) + 8px) 10px 0;display:flex;gap:8px;pointer-events:none;align-items:flex-start}
+.pill{background:rgba(10,30,22,.78);border-radius:14px;padding:7px 11px;font-size:.82rem;line-height:1.25}
+#obj{flex:1;border-left:5px solid #ffd23f;border-radius:6px 14px 14px 6px}#obj b{display:block;font-size:.95rem}
+#st b{font-size:1.15rem;font-weight:800}
+.bar{height:6px;background:rgba(255,255,255,.25);border-radius:3px;overflow:hidden;margin-top:4px}.bar i{display:block;height:100%;background:#4cc58b}
+#bk{position:fixed;left:10px;top:calc(env(safe-area-inset-top,0px) + 92px);pointer-events:none}
+#toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top,0px) + 132px);transform:translateX(-50%);max-width:90%;background:rgba(10,30,22,.9);border-radius:12px;padding:8px 12px;font-size:.88rem;opacity:0;transition:opacity .25s;pointer-events:none;text-align:center}
+#lbl{position:fixed;left:50%;bottom:calc(env(safe-area-inset-bottom,0px) + 150px);transform:translateX(-50%);background:rgba(255,255,255,.95);color:#14302a;border-radius:12px;padding:6px 12px;font-weight:600;font-size:.9rem;pointer-events:none;white-space:nowrap}
+#joy{position:fixed;left:calc(env(safe-area-inset-left,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 26px);width:120px;height:120px;border-radius:50%;background:rgba(10,30,22,.35);border:2px solid rgba(255,255,255,.5);touch-action:none}
+#knob{position:absolute;left:35px;top:35px;width:50px;height:50px;border-radius:50%;background:rgba(255,255,255,.8)}
+#act{position:fixed;right:calc(env(safe-area-inset-right,0px) + 18px);bottom:calc(env(safe-area-inset-bottom,0px) + 30px);width:96px;height:96px;border-radius:50%;border:3px solid #fff;background:rgba(31,138,91,.93);color:#fff;font:800 .88rem inherit;padding:4px;touch-action:none}
+#run{position:fixed;right:calc(env(safe-area-inset-right,0px) + 30px);bottom:calc(env(safe-area-inset-bottom,0px) + 140px);width:62px;height:62px;border-radius:50%;border:2px solid #fff;background:rgba(10,30,22,.6);color:#fff;font:800 .75rem inherit;touch-action:none}
+.rot .top{padding-top:8px}.rot #bk{top:88px}.rot #toast{top:128px}.rot #lbl{bottom:140px}.rot #joy{left:26px;bottom:22px}.rot #act{right:26px;bottom:22px}.rot #run{right:38px;bottom:130px}
+.ov{position:fixed;inset:0;display:flex;align-items:center;justify-content:center;background:rgba(10,30,22,.62);padding:16px}
+.box{background:var(--card);color:var(--ink);border-radius:18px;padding:18px;max-width:600px;width:100%;max-height:94%;overflow:auto}
+.box h1{margin:0 0 8px;font-size:2rem;line-height:1;font-weight:800;letter-spacing:-.02em}
+.box p,.box li{font-size:.95rem;margin:0 0 8px}.box ul{padding-left:18px;margin:6px 0 10px}
+.row{display:flex;justify-content:space-between;padding:5px 0;border-bottom:1px solid rgba(128,128,128,.3)}
+.mute{color:var(--mute);font-size:.8rem}
+.btn{display:block;width:100%;background:var(--g);color:var(--on);border:0;border-radius:12px;padding:13px;font:800 1.05rem inherit;cursor:pointer;margin-top:8px}
+button:focus-visible{outline:3px solid #6aa8e6;outline-offset:2px}
+.hide{display:none}
+.qo{display:block;width:100%;text-align:left;background:transparent;border:2px solid rgba(128,128,128,.45);border-radius:12px;padding:10px 12px;margin:0 0 8px;color:var(--ink);font:inherit;cursor:pointer}.qo.ok{border-color:#2e9e4a;background:rgba(46,158,74,.2)}.qo.no{border-color:#d1432e;background:rgba(209,67,46,.2)}.qo.x{opacity:.6}
+#menu{justify-content:flex-start;background:linear-gradient(90deg,rgba(10,30,22,.9),rgba(10,30,22,.1))}#menu .box{max-width:400px;max-height:96%}
+.cb{margin:0 6px 8px 0;padding:8px 14px;border-radius:99px;border:2px solid var(--g);background:transparent;color:var(--ink);font:800 .95rem inherit;cursor:pointer}.cb.on{background:var(--g);color:var(--on)}
+</style>
+</head>
+<body>
+<div id="stage">
+<div class="top">
+ <div class="pill" id="obj"><b id="ot"></b><span id="od"></span></div>
+ <div class="pill" id="st"><span id="dy"></span> · <span id="clk"></span><br><b id="w"></b> · BMI <b id="bmi"></b><div class="bar"><i id="hp"></i></div><span id="mn"></span></div>
+</div>
+<div class="pill" id="bk"></div><div id="toast"></div><div id="lbl" class="hide"></div>
+<div id="joy" class="hide"><div id="knob"></div></div><button id="run" class="hide">LARI</button><button id="act" class="hide"></button>
+
+<div class="ov" id="menu"><div class="box">
+ <h1>Perjalanan Hidup Sihat</h1>
+ <p class="mute" style="margin-bottom:4px">Pilih watak anda:</p><div id="chars"></div><p id="story"></p>
+ <ul>
+  <li>Pagi: timbang berat badan di rumah.</li>
+  <li>Keluar ke Kedai Sihat, baca label dan beli makanan yang sihat.</li>
+  <li>Balik rumah, masak dan makan.</li>
+  <li>Petang: pergi ke taman dan berjoging.</li>
+  <li>Boleh buka dan tutup pintu, dan duduk di sofa, kerusi atau bangku.</li>
+  <li>Ada kad pengajaran, nilai gula dan garam sebenar, serta kuiz kecil setiap hari.</li>
+ </ul>
+ <p class="mute">Misi 6 hari (1 hari = 1 minggu): BMI bawah 30 dan kesihatan sekurang-kurangnya 50. Kawalan: joystick atau WASD, Shift untuk lari, E untuk bertindak, seret skrin untuk pusing kamera. SDG 3: Kesihatan dan Kesejahteraan yang Baik.</p>
+ <button class="btn" id="start">Mulakan hari pertama</button>
+</div></div>
+<div class="ov hide" id="les"><div class="box"><h1 id="lt" style="font-size:1.5rem"></h1><p id="lb"></p><button class="btn" id="lok">Faham</button></div></div>
+<div class="ov hide" id="qz"><div class="box"><p class="mute">Kuiz kecil hari ini</p><h1 id="qq" style="font-size:1.4rem"></h1><div id="qo"></div><p id="qe"></p><button class="btn hide" id="qn">Teruskan</button></div></div>
+<div class="ov hide" id="sum"><div class="box"><h1 id="sh"></h1><div id="sb"></div><p class="mute" id="sn"></p><button class="btn" id="nx">Hari seterusnya</button></div></div>
+<div class="ov hide" id="end"><div class="box"><h1 id="et"></h1><p id="em"></p><div id="es"></div>
+ <ul><li>Pinggan sihat: separuh sayur, suku protein, suku nasi.</li><li>Baca label pemakanan sebelum membeli.</li><li>Bergerak sekurang-kurangnya 150 minit seminggu.</li><li>Jumpa doktor sebelum memulakan diet atau senaman berat.</li></ul>
+ <button class="btn" id="again">Main semula</button></div></div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const $=id=>document.getElementById(id),cl=(v,a,b)=>Math.max(a,Math.min(b,v)),H=1.7,DAYS=6;
+const renderer=new THREE.WebGLRenderer({antialias:true});renderer.setPixelRatio(Math.min(devicePixelRatio||1,2));$('stage').prepend(renderer.domElement);renderer.shadowMap.enabled=true;renderer.shadowMap.type=THREE.PCFSoftShadowMap;renderer.toneMapping=THREE.ACESFilmicToneMapping;renderer.toneMappingExposure=1.15;
+const scene=new THREE.Scene();scene.background=new THREE.Color(0xa9dcf2);scene.fog=new THREE.Fog(0xa9dcf2,50,140,);
+const cam=new THREE.PerspectiveCamera(60,1,.1,220);
+const hemi=new THREE.HemisphereLight(0xdfefff,0x6a8a5a,.7),sun=new THREE.DirectionalLight(0xfff1d6,1.1);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);const sc=sun.shadow.camera;sc.left=sc.bottom=-34;sc.right=sc.top=34;sc.near=1;sc.far=130;sun.shadow.bias=-.0005;scene.add(hemi,sun,sun.target);const lamp=new THREE.PointLight(0xffd7a0,.9,14);lamp.position.set(-28,2.8,0);scene.add(lamp);
+const M=c=>new THREE.MeshStandardMaterial({color:c,roughness:.8,metalness:0}),BX=(w,h,d)=>new THREE.BoxGeometry(w,h,d);
+let ROT=false;
+function resize(){ROT=innerHeight>innerWidth;const W=ROT?innerHeight:innerWidth,Hh=ROT?innerWidth:innerHeight,st=$('stage');st.style.width=W+'px';st.style.height=Hh+'px';st.style.transform=ROT?`translateX(${innerWidth}px) rotate(90deg)`:'none';document.body.classList.toggle('rot',ROT);renderer.setSize(W,Hh);cam.aspect=W/Hh;cam.updateProjectionMatrix()}
+addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,200));resize();
+const put=(geo,mat,x,y,z,p=scene)=>{const m=new THREE.Mesh(geo,mat);m.position.set(x,y,z);m.receiveShadow=true;m.castShadow=!/Plane|Ring|Circle/.test(geo.type);p.add(m);return m};
+const walls=[];
+function solid(cx,cz,w,d,h,m,y0=0){put(BX(w,h,d),typeof m=='object'?m:M(m),cx,y0+h/2,cz);walls.push({x1:cx-w/2,x2:cx+w/2,z1:cz-d/2,z2:cz+d/2})}
+function ctex(draw,rx,ry,n=128){const c=document.createElement('canvas');c.width=c.height=n;draw(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.wrapS=t.wrapT=THREE.RepeatWrapping;t.repeat.set(rx,ry);t.anisotropy=8;return t}
+const TM=(d,rx,ry,n)=>new THREE.MeshStandardMaterial({map:ctex(d,rx,ry,n),roughness:.9,metalness:0});
+const RN=Math.random;
+const gr=x=>{x.fillStyle='#5f9d4a';x.fillRect(0,0,256,256);for(let i=0;i<2800;i++){x.fillStyle=`hsl(${90+RN()*30},${40+RN()*25}%,${22+RN()*26}%)`;x.fillRect(RN()*256,RN()*256,2,4+RN()*5)}};
+const as=x=>{x.fillStyle='#4a4d52';x.fillRect(0,0,256,256);for(let i=0;i<3000;i++){const v=60+RN()*80|0;x.fillStyle=`rgb(${v},${v},${v+4})`;x.fillRect(RN()*256,RN()*256,2,2)}};
+const wf=x=>{for(let p=0;p<4;p++){const b=150+RN()*40|0;x.fillStyle=`rgb(${b},${b*.72|0},${b*.45|0})`;x.fillRect(0,p*64,256,64);for(let i=0;i<45;i++){x.fillStyle=`rgba(60,30,10,${.05+RN()*.12})`;x.fillRect(0,p*64+RN()*64,256,1)}x.fillStyle='rgba(30,15,5,.6)';x.fillRect(0,p*64,256,2);x.fillRect(RN()*256,p*64,2,64)}};
+const tl=x=>{x.fillStyle='#e9eeee';x.fillRect(0,0,256,256);for(let i=0;i<1800;i++){const v=215+RN()*30|0;x.fillStyle=`rgb(${v},${v+4},${v+4})`;x.fillRect(RN()*256,RN()*256,3,3)}x.fillStyle='#b8c4c4';x.fillRect(0,0,256,3);x.fillRect(0,0,3,256);x.fillRect(0,126,256,3);x.fillRect(126,0,3,256)};
+const pa=x=>{x.fillStyle='#ecdfc6';x.fillRect(0,0,128,128);for(let i=0;i<1400;i++){x.fillStyle=`rgba(120,90,50,${RN()*.08})`;x.fillRect(RN()*128,RN()*128,2,2)}};
+function signTex(t,c){const cv=document.createElement('canvas');cv.width=512;cv.height=96;const x=cv.getContext('2d');x.fillStyle=c;x.fillRect(0,0,512,96);x.fillStyle='#fff';x.font='bold 50px sans-serif';x.textAlign='center';x.fillText(t,256,67);return new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)})}
+function flat(w,d,cx,cz,m,y){const f=put(new THREE.PlaneGeometry(w,d),m,cx,y,cz);f.rotation.x=-Math.PI/2}
+
+// tanah, jalan
+flat(180,110,10,0,TM(gr,45,28,256),0);
+flat(100,5,12,0,TM(as,25,1.3,256),.03);for(let i=0;i<14;i++)put(BX(2,.02,.2),M(0xffffff),-30+i*7,.05,0);
+// rumah
+const wp=pa;
+const HW=TM(wp,5,1);
+flat(14,10,-28,0,TM(wf,5.6,4,256),.02);flat(4,3,-29,1.2,M(0x9e3d3d),.025);
+solid(-28,-5,14,.4,3.2,HW);solid(-28,5,14,.4,3.2,HW);solid(-35,0,.4,10,3.2,HW);solid(-21,-2.9,.4,4.2,3.2,HW);solid(-21,2.9,.4,4.2,3.2,HW);put(BX(.4,.8,1.6),HW,-21,2.8,0);
+const doors=[];
+function door(grp,hx,hz,ax,az,ang,L,h,m){const pv=new THREE.Group();pv.position.set(hx,0,hz);scene.add(pv);put(ax?BX(L,h,.08):BX(.08,h,L),m,ax*L/2,h/2,az*L/2,pv);
+ const r={x1:Math.min(hx,hx+ax*L)-.04,x2:Math.max(hx,hx+ax*L)+.04,z1:Math.min(hz,hz+az*L)-.04,z2:Math.max(hz,hz+az*L)+.04};walls.push(r);doors.push({grp,pv,r,ang,t:0,open:false})}
+function toggleDoor(g){doors.filter(d=>d.grp==g).forEach(d=>d.open=!d.open)}
+door('house',-21,-.8,0,1,Math.PI/2,1.6,2.4,M(0x8d5a2b));put(new THREE.SphereGeometry(.06,8,8),M(0xd4af37),-20.9,1.1,.6);
+solid(-33,-3,3.2,2.2,.4,0x6b4a2b);put(BX(3,.3,2),M(0xf1f1f1),-33,.55,-3);put(BX(2,.34,2.02),M(0x4a78c2),-32.4,.57,-3);put(BX(.2,1,2.2),M(0x6b4a2b),-34.6,.8,-3);[-3.6,-2.4].forEach(z=>put(BX(.6,.18,.8),M(0xffffff),-34.1,.78,z));
+solid(-29,2.4,3,1,.5,0x7a3b4a);put(BX(3,.7,.25),M(0x7a3b4a),-29,.85,1.95);[-1.4,1.4].forEach(a=>put(BX(.25,.65,1),M(0x7a3b4a),-29+a,.55,2.4));[-.7,.7].forEach(a=>put(BX(1.2,.2,.8),M(0x9a5668),-29+a,.6,2.5));solid(-29,4.7,2.2,.12,1.2,0x111111,.55);put(BX(2,1,.02),new THREE.MeshBasicMaterial({color:0x2a5f9a}),-29,1.15,4.63);
+solid(-25.5,2.5,2.2,1.5,.8,0x8d6e4a);solid(-34,3.5,1.2,1,2.2,0xeceff1);put(BX(.05,.9,.08),M(0xaaaaaa),-33.37,1.5,3.2);solid(-25.5,.9,.7,.7,.5,0x8d6e4a);put(BX(.7,.8,.08),M(0x8d6e4a),-25.5,.9,.56);[[-26,2.3],[-25,2.7]].forEach(p=>put(new THREE.CylinderGeometry(.3,.25,.05,16),M(0xffffff),p[0],.83,p[1]));put(BX(2.2,1.3,.06),new THREE.MeshStandardMaterial({color:0xbfe6ff,transparent:true,opacity:.4,roughness:.1,metalness:.3}),-26,1.9,-4.78);put(BX(2.4,.1,.1),M(0xffffff),-26,2.58,-4.76);put(BX(2.4,.1,.1),M(0xffffff),-26,1.22,-4.76);
+put(BX(1,.1,1),M(0xcfd8dc),-29,.06,-3);put(BX(.5,.02,.2),M(0x2e9e4a),-29,.12,-3.2);
+[[-30.2,1.3,0xd32f2f],[-28.4,1.1,0xf4a742],[-31,.4,0xd32f2f],[-27,-1,0x8d5524]].forEach(p=>put(BX(.5,.15,.35),M(p[2]),p[0],.1,p[1]));
+[[-27.4,3.1],[-28.4,.2],[-31.4,.6]].forEach(p=>put(new THREE.CylinderGeometry(.12,.12,.35,8),M(0xe53935),p[0],.2,p[1]));
+const cH=put(new THREE.PlaneGeometry(14,10),M(0xffffff),-28,3.19,0);cH.rotation.x=Math.PI/2;
+const rt=x=>{x.fillStyle='#8a3a28';x.fillRect(0,0,256,256);for(let r=0;r<8;r++)for(let c=0;c<8;c++){const v=150+RN()*50|0,ox=c*32+(r%2)*16;x.fillStyle=`rgb(${v},${v*.38|0},${v*.25|0})`;x.fillRect(ox,r*32,32,16);x.beginPath();x.arc(ox+16,r*32+16,16,0,3.1416);x.fill();x.strokeStyle='rgba(0,0,0,.35)';x.strokeRect(ox,r*32,32,32)}};
+const RM=TM(rt,7,3,256),ang=Math.atan(2.2/5.5);
+[-1,1].forEach(s=>{put(BX(15,.18,6.4),RM,-28,4.35,s*2.8).rotation.x=s*ang});put(BX(15,.2,.45),M(0x6b2b1d),-28,5.5,0);
+const gs=new THREE.Shape();gs.moveTo(-5,0);gs.lineTo(5,0);gs.lineTo(0,2.2);gs.closePath();
+[-35,-21].forEach(x=>{const g=new THREE.Mesh(new THREE.ShapeGeometry(gs),new THREE.MeshStandardMaterial({color:0xefe3cc,side:2,roughness:.9}));g.position.set(x,3.2,0);g.rotation.y=Math.PI/2;scene.add(g)});
+// kedai
+const wd=x=>{x.fillStyle='#f4b8d6';x.fillRect(0,0,128,128);x.fillStyle='#e99bc3';[[32,32],[96,96]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],20,0,6.3);x.fill()});x.fillStyle='#ffb55a';[[96,32],[32,96]].forEach(p=>{for(let a=0;a<5;a++){x.beginPath();x.arc(p[0]+Math.cos(a*1.257)*9,p[1]+Math.sin(a*1.257)*9,6,0,6.3);x.fill()}});x.fillStyle='#ffe28a';[[96,32],[32,96]].forEach(p=>{x.beginPath();x.arc(p[0],p[1],5,0,6.3);x.fill()})};
+const sfm=TM(wf,7,6,256);sfm.color.set(0xffa860);flat(14,12,11,-14,sfm,.03);
+const SW=(r)=>TM(wd,r,1.2);
+solid(11,-20,14,.4,3.8,SW(4.6));solid(4,-14,.4,12,3.8,SW(4));solid(18,-14,.4,12,3.8,SW(4));solid(6.75,-8,5.5,.4,3.8,SW(2));solid(15.25,-8,5.5,.4,3.8,SW(2));put(BX(3,1.2,.4),SW(1),11,3.2,-8);{const gl=new THREE.MeshStandardMaterial({color:0xcfeaf5,transparent:true,opacity:.5,roughness:.1,metalness:.2});door('shop',9.5,-8,1,0,-Math.PI/2,1.5,2.6,gl);door('shop',12.5,-8,-1,0,Math.PI/2,1.5,2.6,gl)}
+put(BX(9,1.4,.3),signTex('KEDAI SIHAT','#1f8a5b'),11,4.8,-8);
+solid(8,-19,6.3,1,.12,0xf1d27a,.95);put(BX(6.3,2.6,.1),M(0xdfe6e8),8,1.3,-19.5);solid(14.5,-19,6.3,1,.12,0xf1d27a,.95);put(BX(6.3,2.6,.1),M(0xdfe6e8),14.5,1.3,-19.5);
+solid(15.2,-10.8,3.2,1.1,1,0x37474f);put(BX(.8,.4,.5),M(0xbdbdbd),14.3,1.2,-10.8);
+const FC=[0xe53935,0xfdd835,0x43a047,0x1e88e5,0xff7043,0x8e24aa].map(c=>M(c)),FG=new THREE.ConeGeometry(.22,.45,3);
+put(BX(13.6,.03,.03),M(0x555555),11,3.4,-14);for(let i=0;i<13;i++){put(FG,FC[i%6],4.5+i*1.04,3.2,-14).rotation.x=Math.PI}
+function poster(t,e,c,x,z,ry){const cv=document.createElement('canvas');cv.width=256;cv.height=170;const g=cv.getContext('2d');g.fillStyle=c;g.fillRect(0,0,256,170);g.fillStyle='#fff';g.fillRect(8,8,240,154);g.fillStyle=c;g.font='60px sans-serif';g.textAlign='center';g.fillText(e,128,82);g.font='bold 22px sans-serif';g.fillText(t,128,130);put(new THREE.PlaneGeometry(3,2),new THREE.MeshBasicMaterial({map:new THREE.CanvasTexture(cv)}),x,2,z).rotation.y=ry}
+poster('Makan Sihat','\ud83e\udd57','#2e9e4a',4.25,-14,Math.PI/2);poster('Baca Label','\ud83d\udd0d','#8e24aa',17.75,-14,-Math.PI/2);
+// taman
+const cS=put(new THREE.PlaneGeometry(14,12),M(0xffffff),11,3.79,-14);cS.rotation.x=Math.PI/2;put(BX(14.6,.3,12.6),M(0x8a8f94),11,3.95,-14);
+[[7,-11],[11,-11],[15,-11],[7,-16],[11,-16],[15,-16]].forEach(p=>{put(new THREE.CircleGeometry(.5,16),new THREE.MeshBasicMaterial({color:0xffffee}),p[0],3.78,p[1]).rotation.x=Math.PI/2});
+[[8,-12],[14,-12],[11,-17]].forEach(p=>{const l=new THREE.PointLight(0xfff3dd,.5,12);l.position.set(p[0],3.3,p[1]);scene.add(l)});
+const SL=x=>{x.fillStyle='#e8b64a';x.fillRect(0,0,128,128);for(let i=0;i<4;i++){x.fillStyle='#f4cc6a';x.fillRect(0,i*32+2,128,26);x.fillStyle='rgba(120,70,10,.5)';x.fillRect(0,i*32,128,3)}for(let i=0;i<300;i++){x.fillStyle=`rgba(110,60,10,${RN()*.12})`;x.fillRect(RN()*128,RN()*128,12,1)}};
+const CR=TM(SL,2,1);
+function crate(x,z,y,k,sol){put(BX(1.6,.6,1.1),CR,x,y+.3,z);for(let i=0;i<6;i++){const px=x-.5+(i%3)*.5,pz=z-.25+(i>2?.5:0);if(k==0)put(new THREE.SphereGeometry(.28,10,8),M(0xf07a14),px,y+.78,pz).scale.y=.8;else if(k==1)put(new THREE.SphereGeometry(.3,10,8),M(0x3f9a45),px,y+.8,pz);else put(new THREE.SphereGeometry(.2,10,8),M(0xd62828),px,y+.7,pz)}if(sol)walls.push({x1:x-.8,x2:x+.8,z1:z-.55,z2:z+.55})}
+crate(7,-19,2.62,0);crate(9.2,-19,2.62,1);crate(13.5,-19,2.62,2);crate(15.7,-19,2.62,0);crate(5.4,-16.5,0,1,1);crate(5.4,-11,0,0,1);crate(16.6,-17.5,0,2,1);crate(16.6,-13.3,0,1,1);
+const PCX=42,PCZ=14,TK=new THREE.Mesh(new THREE.RingGeometry(12,14.5,48),M(0xc97b5a));TK.rotation.x=-Math.PI/2;TK.position.set(PCX,.04,PCZ);scene.add(TK);
+put(new THREE.CylinderGeometry(1.8,1.8,.5,16),M(0x4fc3f7),PCX,.3,PCZ);solid(PCX,PCZ,4,4,.6,0xbdbdbd);
+[[-7,0],[7,0]].forEach(p=>solid(PCX+p[0],PCZ+p[1],2.4,.8,.6,0x8d5a2b));
+flat(4,7,PCX,-3,M(0xd9cba6),.04);
+const PC=[[PCX,PCZ-13.25],[PCX+13.25,PCZ],[PCX,PCZ+13.25],[PCX-13.25,PCZ]],PR=Array.from({length:12},(_,i)=>[PCX+Math.sin(i/12*6.283)*13.25,PCZ-Math.cos(i/12*6.283)*13.25]);
+function tree(x,z){put(new THREE.CylinderGeometry(.3,.4,2,8),M(0x7a4e2d),x,1,z);put(new THREE.SphereGeometry(1.7,10,8),M(0x2e8b4f),x,3.3,z);put(new THREE.SphereGeometry(1.2,10,8),M(0x3aa860),x+.3,4.6,z);walls.push({x1:x-.5,x2:x+.5,z1:z-.5,z2:z+.5})}
+for(let i=0;i<70;i++){const x=-38+Math.random()*100,z=-24+Math.random()*52;if(z>-5&&z<5)continue;if(x>-37&&x<-19&&z>-7&&z<7)continue;if(x>1&&x<21&&z>-23&&z<-5)continue;if(Math.hypot(x-PCX,z-PCZ)<17)continue;tree(x,z)}
+
+// manusia
+function human(shirt,hairc,hj,gear,skin,dress){
+ const g=new THREE.Group(),sk=M(skin||0xe8b48f),cy=(a,b,h)=>new THREE.CylinderGeometry(a,b,h,12);
+ const torso=put(cy(.4,.34,1.1),M(shirt),0,1.55,0,g);if(dress)put(new THREE.CylinderGeometry(.36,.62,1.25,16),M(dress),0,.68,0,g);put(cy(.1,.1,.2),sk,0,2.2,0,g);
+ put(new THREE.SphereGeometry(.34,14,12),sk,0,2.52,0,g).scale.y=1.12;
+ if(hj)put(new THREE.SphereGeometry(.38,12,10,0,6.283,0,2),M(hairc),0,2.56,-.09,g);else put(new THREE.SphereGeometry(.36,14,10,0,6.283,0,1.7),M(hairc),0,2.57,-.02,g);
+ [-.13,.13].forEach(x=>{put(new THREE.SphereGeometry(.04,6,6),M(0x111111),x,2.54,.31,g);if(gear)put(new THREE.TorusGeometry(.09,.015,6,14),M(0x111111),x,2.54,.33,g)});
+ if(gear){put(new THREE.TorusGeometry(.4,.04,8,20,Math.PI),M(0x2b4c9b),0,2.58,0,g);[-.4,.4].forEach(x=>{put(cy(.12,.12,.1),M(0xf2b01e),x,2.56,0,g).rotation.z=Math.PI/2})}
+ const L=(x,y,r1,r2,len,m)=>{const p=new THREE.Group();p.position.set(x,y,0);put(cy(r1,r2,len),m,0,-len/2,0,p);g.add(p);return p};
+ const lL=L(-.18,1,.15,.12,1,M(0x2a4a8a)),lR=L(.18,1,.15,.12,1,M(0x2a4a8a)),aL=L(-.5,2,.1,.08,.9,sk),aR=L(.5,2,.1,.08,.9,sk);
+ scene.add(g);return{g,torso,lL,lR,aL,aR}}
+function chibi(){
+ const g=new THREE.Group(),SK=M(0xfde0cf),HR=M(0x15110f),cy=(a,b,h,s=10)=>new THREE.CylinderGeometry(a,b,h,s);
+ const tex=(w,h,fn)=>{const c=document.createElement('canvas');c.width=w;c.height=h;fn(c.getContext('2d'));const t=new THREE.CanvasTexture(c);t.anisotropy=8;return t};
+ const bt=tex(512,256,x=>{x.fillStyle='#fff3a6';x.fillRect(0,0,512,256);x.fillStyle='#fffbe0';for(let i=0;i<256;i+=32)x.fillRect(0,i+14,512,14);x.fillStyle='#fff';x.beginPath();x.ellipse(128,95,62,50,-.2,0,6.3);x.fill();x.strokeStyle='#e6dcc0';x.lineWidth=3;x.stroke();x.fillStyle='#ffd23f';x.beginPath();x.ellipse(122,92,26,20,-.2,0,6.3);x.fill();x.fillStyle='#fff';x.beginPath();x.ellipse(160,185,30,13,0,0,6.3);x.fill();x.fillStyle='#ffe066';x.beginPath();x.ellipse(160,172,22,17,0,0,6.3);x.fill()});
+ const lt=tex(64,64,x=>{x.fillStyle='#fff3a6';x.fillRect(0,0,64,64);x.fillStyle='#fffbe0';for(let i=0;i<64;i+=16)x.fillRect(0,i+8,64,8)});
+ const ft=tex(256,190,x=>{[70,186].forEach(ex=>{x.fillStyle='#2a1c18';x.beginPath();x.ellipse(ex,88,25,36,0,0,6.3);x.fill();x.fillStyle='#4a342c';x.beginPath();x.ellipse(ex,98,19,24,0,0,6.3);x.fill();x.fillStyle='#fff';x.beginPath();x.arc(ex-8,74,9,0,6.3);x.fill();x.beginPath();x.arc(ex+10,108,4.5,0,6.3);x.fill();x.strokeStyle='#120c0a';x.lineWidth=6;x.beginPath();x.arc(ex,82,31,3.6,5.8);x.stroke()});x.fillStyle='rgba(255,120,120,.5)';[30,226].forEach(bx=>{x.beginPath();x.ellipse(bx,140,17,10,0,0,6.3);x.fill()});x.fillStyle='#8a2f2f';x.beginPath();x.ellipse(128,148,6,5,0,0,6.3);x.fill();x.fillStyle='#ff7a8a';x.beginPath();x.ellipse(131,154,4,5,0,0,6.3);x.fill()});
+ const torso=put(new THREE.SphereGeometry(.7,24,18),new THREE.MeshStandardMaterial({map:bt,roughness:.9}),0,1.35,0,g);
+ const hd=new THREE.Group();hd.position.set(0,2.25,0);hd.scale.y=.95;g.add(hd);
+ put(new THREE.SphereGeometry(.6,24,18),SK,0,0,0,hd);
+ put(new THREE.SphereGeometry(.603,20,14,Math.PI/2-.75,1.5,1,1.1),new THREE.MeshBasicMaterial({map:ft,transparent:true,polygonOffset:true,polygonOffsetFactor:-2}),0,0,0,hd);
+ put(new THREE.SphereGeometry(.64,18,14,0,6.283,0,2),HR,0,.05,-.12,hd);
+ [[-.3,.4,.5,-.3],[0,.44,.52,0],[.3,.4,.5,.3]].forEach(p=>{const m=put(new THREE.SphereGeometry(.2,10,8),HR,p[0],p[1],p[2],hd);m.scale.set(1.3,.6,.7);m.rotation.z=p[3]});
+ [-.56,.56].forEach(x=>{put(new THREE.SphereGeometry(.22,10,8),HR,x,-.12,.2,hd).scale.set(.5,1.4,.6)});
+ [-1,1].forEach(s=>{put(cy(.2,.06,1,8),HR,s*.78,-.75,-.12,hd).rotation.z=-s*.25});
+ put(new THREE.SphereGeometry(.45,16,10),M(0xffffff),0,.66,.05,hd).scale.set(1,.22,.85);put(new THREE.SphereGeometry(.17,12,10),M(0xffc933),0,.75,.05,hd);
+ [-.1,.1].forEach(s=>{put(cy(.02,.02,1.3,6),M(0xd9a05b),.25+s,.9,-.1,hd).rotation.z=-.5+s*2});
+ const L=(x,y,len,r1,r2,m,hand)=>{const p=new THREE.Group();p.position.set(x,y,0);put(cy(r1,r2,len,12),m,0,-len/2,0,p);if(hand)put(new THREE.SphereGeometry(r2+.02,10,8),SK,0,-len-.02,0,p);else put(new THREE.SphereGeometry(.3,10,8),M(0xffffff),0,-len+.02,.1,p).scale.set(.95,.5,1.25);g.add(p);return p};
+ const LM=new THREE.MeshStandardMaterial({map:lt,roughness:.9}),AM=M(0xfff1a8);
+ const lL=L(-.33,.75,.75,.27,.23,LM),lR=L(.33,.75,.75,.27,.23,LM),aL=L(-.75,1.75,.55,.17,.15,AM,1),aR=L(.75,1.75,.55,.17,.15,AM,1);
+ scene.add(g);return{g,torso,lL,lR,aL,aR,hip:.75,ax:.62}}
+let PL=human(0x1f8a5b,0x2b1d14,0,1);const CAMP=new THREE.Vector3(-40,6.5,-1);
+const sh=put(new THREE.CircleGeometry(.6,16),new THREE.MeshBasicMaterial({color:0,transparent:true,opacity:.25}),0,.06,0);sh.rotation.x=-Math.PI/2;
+function body(w){const s=.85+(w-60)*.012,ax=PL.ax||.4;PL.torso.scale.set(s,1,.85+(w-60)*.014);PL.aL.position.x=-(ax*s+.14);PL.aR.position.x=ax*s+.14}
+const CHS=[{n:'Telur',chibi:1},{n:'Amir',sh:0x1f8a5b,h:0x2b1d14,hj:0,g:1,s:0xe8b48f,d:0},{n:'Aisyah',sh:0xe91e63,h:0xf7f0e6,hj:1,g:0,s:0xefc19c,d:0xe91e63},{n:'Hakim',sh:0x1976d2,h:0x111111,hj:0,g:0,s:0xb9805c,d:0}];
+let NM='Amir';const SC=.62;
+function pickChar(i){const c=CHS[i];NM=c.n;scene.remove(PL.g);PL=c.chibi?chibi():human(c.sh,c.h,c.hj,c.g,c.s,c.d);PL.g.scale.setScalar(SC);body(S.w);document.querySelectorAll('.cb').forEach((b,j)=>b.classList.toggle('on',j==i));$('story').textContent=`${NM} banyak menghabiskan masa di rumah, makan snek dan menonton TV. Beratnya 92 kg (BMI 31.8, obes) dan doktor sudah memberi amaran. Hari ini dia bertekad memulakan diet.`}
+CHS.forEach((c,i)=>{const b=document.createElement('button');b.className='cb';b.textContent=c.n;b.onclick=()=>pickChar(i);$('chars').appendChild(b)});
+// orang lain
+const SAY=["Cari yogurt asli\u2026","Wah, rak sihat dah penuh!","Saya nak kurangkan gula.","Baca label dulu, ya.","Oat sedap untuk sarapan.","Air bergas mahal untuk badan!","Jom jogging petang ni!","Gred A, boleh beli!","Semangat, Amir!"];
+const npcs=[];
+function addNpc(sh_,hair,hj,path,i0,spd,sc,pos,rot){const n=human(sh_,hair,hj);n.g.scale.setScalar((sc||1)*SC);
+ if(path){const p=path[i0];n.g.position.set(p[0],0,p[1]);n.path=path;n.i=(i0+1)%path.length}else{n.g.position.set(pos[0],0,pos[1]);n.g.rotation.y=rot||0;walls.push({x1:pos[0]-.4,x2:pos[0]+.4,z1:pos[1]-.4,z2:pos[1]+.4})}
+ n.spd=spd||0;n.ph=Math.random()*6;n.w=0;n.tm=Math.random()*8;n.show=0;
+ n.cv=document.createElement('canvas');n.cv.width=320;n.cv.height=64;n.bt=new THREE.CanvasTexture(n.cv);n.sp=new THREE.Sprite(new THREE.SpriteMaterial({map:n.bt,transparent:true}));n.sp.scale.set(3,.6,1);n.sp.position.y=3.2;n.sp.visible=false;n.g.add(n.sp);npcs.push(n)}
+function say(n,t){const x=n.cv.getContext('2d');x.clearRect(0,0,320,64);x.fillStyle='rgba(255,255,255,.96)';x.beginPath();x.rect(4,4,312,50);x.fill();x.fillStyle='#14302a';x.font='bold 19px sans-serif';x.textAlign='center';x.fillText(t,160,36);n.bt.needsUpdate=true}
+addNpc(0xff9800,0x1b1b1b,0,[[6,-12],[10,-15.5]],0,1.4);addNpc(0x00897b,0xffd54f,1,[[15.4,-15],[12,-15]],0,1.3);
+addNpc(0x5c6bc0,0x2b1d14,0,[[-15,2.8],[50,2.8]],0,1.6);addNpc(0xe91e63,0xf5f5f5,1,PR,0,4.2);
+addNpc(0xd32f2f,0x1b1b1b,0,null,0,0,1,[15.2,-12.2],0);addNpc(0x8bc34a,0x2b1d14,0,null,0,0,1,[12.7,-9.2],Math.PI);
+function updNpcs(dt,now){const px=S.x,pz=S.z;npcs.forEach(n=>{let mv=false;const p=n.g.position;
+ if(n.path){const t=n.path[n.i],dx=t[0]-p.x,dz=t[1]-p.z,d=Math.hypot(dx,dz),pd=Math.hypot(px-p.x,pz-p.z);
+  if(n.w>0)n.w-=dt;else if(d<.4){n.i=(n.i+1)%n.path.length;n.w=n.spd>3?0:Math.random()*2}else if(pd>1.6){p.x+=dx/d*n.spd*dt;p.z+=dz/d*n.spd*dt;mv=true}
+  let df=Math.atan2(dx,dz)-n.g.rotation.y;df=Math.atan2(Math.sin(df),Math.cos(df));n.g.rotation.y+=df*Math.min(1,dt*6)}
+ const a=mv?Math.sin(now/1000*n.spd*3+n.ph)*.7:0;n.lL.rotation.x=a;n.lR.rotation.x=-a;n.aL.rotation.x=-a;n.aR.rotation.x=a;
+ n.tm-=dt;if(n.tm<=0){n.tm=7+Math.random()*6;say(n,SAY[Math.floor(Math.random()*SAY.length)]);n.show=4}n.show-=dt;n.sp.visible=n.show>0&&Math.hypot(px-p.x,pz-p.z)<10})}
+
+// makanan
+const FOODS=[
+{n:"Apel",k:95,c:2,h:1,col:"#d32f2f",e:"\ud83c\udf4e",g:"A",t:"Buah kaya serat dan vitamin, rendah kalori."},
+{n:"Pisang",k:105,c:1,h:1,col:"#e0b800",e:"\ud83c\udf4c",g:"A",t:"Pisang beri tenaga dan kalium untuk jantung."},
+{n:"Telur rebus",k:155,c:3,h:1,col:"#b9a37a",e:"\ud83e\udd5a",g:"A",t:"Protein tinggi, mengenyangkan lebih lama."},
+{n:"Yogurt Asli",k:100,c:4,h:1,col:"#4a90d9",e:"\ud83e\udd5b",g:"A",t:"Yogurt tanpa gula baik untuk usus."},
+{n:"Salad ayam",k:350,c:9,h:1,col:"#4caf50",e:"\ud83e\udd57",g:"A",t:"Protein tanpa lemak dan sayur segar."},
+{n:"Oat",k:150,c:4,h:1,col:"#c89b5b",e:"\ud83e\udd63",g:"A",t:"Serat larut membantu mengawal kolesterol."},
+{n:"Burger",k:750,c:8,h:0,col:"#8d5524",e:"\ud83c\udf54",g:"D",t:"Tinggi lemak tepu dan garam."},
+{n:"Donat",k:300,c:3,h:0,col:"#f06fa5",e:"\ud83c\udf69",g:"D",t:"Gula dan lemak, cepat lapar semula."},
+{n:"Air bergula",k:240,c:3,h:0,col:"#c62828",e:"\ud83e\udd64",g:"D",t:"Satu botol 500 ml ada kira-kira 13 sudu teh gula."},
+{n:"Keropok",k:500,c:4,h:0,col:"#f4a742",e:"\ud83c\udf5f",g:"D",t:"Digoreng dan berminyak, mudah makan banyak."},
+{n:"Coklat",k:250,c:3,h:0,col:"#5d4037",e:"\ud83c\udf6b",g:"C",t:"Gula tinggi, sedap tetapi bukan setiap hari."},
+{n:"Mi segera",k:480,c:2,h:0,col:"#d99a00",e:"\ud83c\udf5c",g:"C",t:"Murah tetapi sangat masin dan berminyak."}];
+const NUT={'Apel':[0,0,2],'Pisang':[0,0,1],'Telur rebus':[0,10,124],'Yogurt Asli':[0,3,60],'Salad ayam':[3,14,600],'Oat':[1,3,9],'Burger':[9,40,1200],'Donat':[15,16,250],'Air bergula':[54,0,20],'Keropok':[1,30,900],'Coklat':[24,14,40],'Mi segera':[2,18,1800]};FOODS.forEach(p=>{[p.gs,p.f,p.na]=NUT[p.n]});
+const GC={A:'#2e9e4a',B:'#8bc34a',C:'#f59e0b',D:'#d32f2f'},PG=BX(.7,.9,.35);
+FOODS.forEach(p=>{const c=document.createElement('canvas');c.width=128;c.height=180;const x=c.getContext('2d');x.fillStyle=p.col;x.fillRect(0,0,128,180);x.fillStyle='rgba(255,255,255,.92)';x.beginPath();x.arc(64,98,42,0,6.3);x.fill();
+ x.textAlign='center';x.fillStyle='#fff';x.font='bold 21px sans-serif';x.fillText(p.n,64,30);x.font='54px sans-serif';x.fillText(p.e,64,118);x.fillStyle='rgba(0,0,0,.4)';x.fillRect(0,152,128,28);x.fillStyle='#fff';x.font='bold 17px sans-serif';x.fillText(p.k+' kcal',64,172);
+ x.fillStyle=GC[p.g];x.beginPath();x.arc(104,138,18,0,6.3);x.fill();x.fillStyle='#fff';x.font='bold 22px sans-serif';x.fillText(p.g,104,146);
+ const s=M(p.col);p.mat=[s,s,s,s,new THREE.MeshLambertMaterial({map:new THREE.CanvasTexture(c)}),s]});
+let slots=[];
+function stock(){slots.forEach(s=>scene.remove(s.m));slots=[];FOODS.slice().sort(()=>Math.random()-.5).forEach((f,i)=>{const x=(i<6?8:14.5)-2.5+(i%6),m=put(PG,f.mat,x,1.49,-19);slots.push({f,m,x,z:-19})})}
+
+// kawalan
+const keys={};let jx=0,jy=0,running=false,camYaw=-Math.PI/2;
+addEventListener('keydown',e=>{keys[e.code]=1;if(e.code=='KeyE'||e.code=='Enter')doAct()});addEventListener('keyup',e=>keys[e.code]=0);
+const P=(x,y)=>ROT?[y,innerWidth-x]:[x,y],joy=$('joy'),knob=$('knob');let jid=null;
+function jm(e){const r=joy.getBoundingClientRect(),c=P(r.left+r.width/2,r.top+r.height/2),q=P(e.clientX,e.clientY),dx=q[0]-c[0],dy=q[1]-c[1],m=Math.min(1,Math.hypot(dx,dy)/45),a=Math.atan2(dy,dx);jx=Math.cos(a)*m;jy=-Math.sin(a)*m;knob.style.transform=`translate(${Math.cos(a)*m*40}px,${Math.sin(a)*m*40}px)`}
+joy.addEventListener('pointerdown',e=>{jid=e.pointerId;joy.setPointerCapture(jid);jm(e)});joy.addEventListener('pointermove',e=>{if(e.pointerId===jid)jm(e)});
+const je=e=>{if(e.pointerId===jid){jid=null;jx=jy=0;knob.style.transform=''}};joy.addEventListener('pointerup',je);joy.addEventListener('pointercancel',je);
+$('run').addEventListener('pointerdown',()=>running=true);['pointerup','pointercancel','pointerleave'].forEach(v=>$('run').addEventListener(v,()=>running=false));
+let did=null,lx=0;renderer.domElement.addEventListener('pointerdown',e=>{did=e.pointerId;lx=P(e.clientX,e.clientY)[0]});
+addEventListener('pointermove',e=>{if(e.pointerId===did){const q=P(e.clientX,e.clientY)[0];camYaw-=(q-lx)*.007;lx=q}});addEventListener('pointerup',e=>{if(e.pointerId===did)did=null});
+$('act').addEventListener('pointerdown',e=>{e.preventDefault();doAct()});
+
+// permainan
+const ARROW=new THREE.Group();put(new THREE.ConeGeometry(.28,.9,10),M(0xffd23f),0,0,0,ARROW).rotation.x=Math.PI/2;scene.add(ARROW);
+const CP=put(new THREE.CylinderGeometry(1,1,5,16),new THREE.MeshBasicMaterial({color:0xffd23f,transparent:true,opacity:.35}),0,2.5,0);
+const OBJ=[["Pagi: timbang berat badan","Pergi ke penimbang di lantai rumah dan tekan butang."],["Keluar ke Kedai Sihat","Buka pintu rumah, ikut jalan ke kedai, buka pintu kedai dan masuk."],["Pilih 3 makanan sihat","Dekati rak, baca kalori dan gred, kemudian ambil."],["Bayar di kaunter","Pergi ke kaunter dan bayar bakul anda."],["Balik rumah dan makan","Pulang ke meja makan dan masak makanan yang dibeli."],["Petang: bersenam di taman","Berjoging ikut lintasan, sentuh semua 4 tanda kuning."],["Hari hampir tamat","Jog lagi untuk bakar kalori, atau tekan Tamat hari."]];
+let S,state='menu',act=null,toastT=0,swing=0,hudT=0;
+const seats=[{x:-29,z:2.15,rot:0,top:.68,sx:-29,sz:3.4,r:2.2,n:'sofa'},{x:-25.5,z:.9,rot:0,top:.5,sx:-25.5,sz:-.4,r:1.6,n:'kerusi'},{x:PCX-7,z:PCZ,rot:Math.PI/2,top:.6,sx:PCX-5.4,sz:PCZ,r:2.2,n:'bangku'},{x:PCX+7,z:PCZ,rot:-Math.PI/2,top:.6,sx:PCX+5.4,sz:PCZ,r:2.2,n:'bangku'}];
+function sit(s){S.sit=s;S.x=s.x;S.z=s.z;S.rot=s.rot;toast(s.n=='sofa'?'Di sofa inilah '+NM+' selalu menonton TV sambil makan snek. Mari bergerak!':'Anda duduk berehat sebentar. Gerakkan joystick untuk bangun.')}
+function stand(){const s=S.sit;S.x=s.sx;S.z=s.sz;S.sit=null}
+const LS={
+ bmi:()=>['Apa itu BMI?',`BMI = berat (kg) ÷ tinggi (m)². ${NM}: ${S.w.toFixed(0)} ÷ (1.70 × 1.70) = ${(S.w/(H*H)).toFixed(1)}.<br><br>Bawah 18.5 kurang berat · 18.5–24.9 normal · 25–29.9 berat berlebihan · 30 dan ke atas obes (rujukan WHO).<br><br>Obes meningkatkan risiko kencing manis, darah tinggi dan sakit jantung.`],
+ label:()=>['Cara membaca label makanan','Kalori (kcal) ialah tenaga. Gred A/B ialah pilihan sihat, C/D untuk sekali-sekala.<br><br>Lihat juga gula dan natrium (garam). WHO menasihatkan gula tambahan kurang 50 g dan natrium kurang 2000 mg sehari.<br><br>Makanan murah selalunya tinggi kalori, gula dan garam.'],
+ plate:()=>['Pinggan Sihat: Suku Suku Separuh','Separuh pinggan: sayur dan buah. Suku: protein seperti ikan, ayam atau telur. Suku: nasi atau karbohidrat. Ini panduan Kementerian Kesihatan Malaysia.<br><br>Kurangkan minyak, gula dan garam, dan minum air kosong.'],
+ jog:()=>['Kenapa kita perlu bersenam?','WHO mengesyorkan sekurang-kurangnya 150 minit aktiviti sederhana seminggu. Berjoging membakar kalori, menguatkan jantung dan mengurangkan stres.<br><br>Panaskan badan dahulu dan minum air secukupnya.']};
+function lesson(k){if(S.ls[k])return;S.ls[k]=1;const r=LS[k]();$('lt').textContent=r[0];$('lb').innerHTML=r[1];state='pause';$('les').classList.remove('hide')}
+$('lok').onclick=()=>{$('les').classList.add('hide');if(state=='pause')state='play'};
+const QZ=[
+{q:'BMI 30 dan ke atas dikelaskan sebagai apa?',o:['Normal','Berat berlebihan','Obes'],a:2,e:'BMI 30 dan ke atas ialah obes, dan meningkatkan risiko kencing manis, darah tinggi dan sakit jantung.'},
+{q:'Gred Nutri manakah paling sihat?',o:['A','C','D'],a:0,e:'Gred A/B rendah gula, lemak dan garam. Gred C/D sesuai sekali-sekala sahaja.'},
+{q:'Berapakah had gula tambahan sehari mengikut WHO?',o:['Kurang 50 g','100 g','150 g'],a:0,e:'WHO menasihatkan gula tambahan kurang 50 g (sekitar 12 sudu teh), lebih baik kurang 25 g.'},
+{q:'Dalam Pinggan Sihat, berapa bahagian untuk sayur dan buah?',o:['Suku','Separuh','Sepertiga'],a:1,e:'Suku Suku Separuh: separuh sayur dan buah, suku protein, suku karbohidrat.'},
+{q:'Berapa minit aktiviti sederhana disyorkan seminggu?',o:['30 minit','150 minit','500 minit'],a:1,e:'WHO mengesyorkan sekurang-kurangnya 150 minit seminggu, contohnya jalan pantas atau berjoging.'},
+{q:'Kenapa diet melampau tidak baik?',o:['Berat turun tanpa risiko','Tubuh kekurangan zat dan sukar kekal','Menambah ketinggian'],a:1,e:'Makan terlalu sedikit melemahkan tubuh dan berat mudah naik semula. Pilih perubahan kecil yang konsisten.'}];
+const LD=['BMI ialah alat saringan, bukan diagnosis penuh. Ukuran pinggang dan nasihat doktor juga penting.','Gred A/B lebih sihat. Baca label sebelum membeli, bukan selepas makan.','Defisit kalori (makan kurang daripada tenaga yang dibakar) menurunkan berat. Kira-kira 7700 kcal bersamaan 1 kg lemak.','Gula tambahan kurang 50 g sehari. Satu botol minuman manis boleh melebihinya.','Bersenam 150 minit seminggu mengurangkan risiko sakit jantung dan kencing manis.','Perubahan kecil yang konsisten lebih berkesan daripada diet melampau.'];
+function quiz(done){const q=QZ[S.day-1],o=$('qo');state='pause';delete o.dataset.d;$('qq').textContent=q.q;$('qe').textContent='';$('qn').classList.add('hide');o.innerHTML='';
+ q.o.forEach((t,i)=>{const b=document.createElement('button');b.className='qo';b.textContent=t;b.onclick=()=>{if(o.dataset.d)return;o.dataset.d=1;[...o.children].forEach((c,j)=>c.classList.add(j==q.a?'ok':j==i?'no':'x'));if(i==q.a){S.qs++;S.money+=10;S.hp=cl(S.hp+2,0,100);$('qe').textContent='Betul! +RM10. '+q.e}else $('qe').textContent='Belum tepat. '+q.e;$('qn').classList.remove('hide');$('qn').onclick=()=>{$('qz').classList.add('hide');done()}};o.appendChild(b)});$('qz').classList.remove('hide')}
+function newGame(){S={day:1,w:92,hp:50,money:60,ok:0,bad:0,qs:0,ls:{}};newDay(true);body(S.w)}
+function newDay(first){Object.assign(S,{x:-32.5,z:-1,rot:Math.PI/2,obj:0,sit:null,sug:10,sod:1000,basket:[],bag:[],kin:1000,burn:0,laps:0,cp:0,clock:450});if(!first)S.money+=60;stock();camYaw=-Math.PI/2}
+const tot=()=>S.basket.reduce((a,f)=>a+f.c,0);
+function toast(m){const t=$('toast');t.textContent=m;t.style.opacity=1;toastT=4.5}
+function weigh(){const b=S.w/(H*H);toast(S.day==1?`${S.w.toFixed(1)} kg, BMI ${b.toFixed(1)} (obes). Doktor menasihatkan diet dan senaman. Hari ini kita mulakan!`:`${S.w.toFixed(1)} kg, BMI ${b.toFixed(1)}. Teruskan usaha!`);S.obj=1;lesson('bmi')}
+function take(f){S.basket.push(f);toast('Dimasukkan ke bakul: '+f.n);if(S.obj==2&&S.basket.length>=3)S.obj=3}
+function pay(){const t=tot();if(t>S.money){toast('Wang tidak cukup. Perlu RM'+t+', ada RM'+S.money+'.');return}S.money-=t;S.bag=S.basket;S.basket=[];S.obj=4;toast('Pembayaran berjaya. Bawa pulang dan masak di rumah.')}
+function cook(){let k=0,bad=null;S.bag.forEach(f=>{k+=f.k;S.sug+=f.gs;S.sod+=f.na;if(f.h){S.hp+=5;S.ok++}else{S.hp-=8;S.bad++;bad=f}});S.kin+=k;S.hp=cl(S.hp,0,100);toast(`Anda makan (+${k} kcal). ${bad?bad.n+': '+bad.t:S.bag[0].t} Sudah petang, pergi bersenam di taman.`);S.bag=[];S.clock=Math.max(S.clock,960);S.obj=5;lesson('plate')}
+function endDay(){
+ if(S.kin<1400)S.hp-=8;S.hp=cl(S.hp,0,100);const d=(S.kin-2200-S.burn)/7700*7;S.w=cl(S.w+d,60,110);body(S.w);state='pause';hide();S.dd=d;if(S.hp<=0)return finish(true);quiz(fin2)}
+function fin2(){const d=S.dd;state='sum';
+ if(S.day>=DAYS)return finish(false);
+ $('sh').textContent='Hari '+S.day+' selesai';
+ $('sb').innerHTML=`<div class="row"><span>Kalori masuk</span><b>${Math.round(S.kin)} kcal</b></div><div class="row"><span>Kalori keluar (asas 2200 + aktiviti)</span><b>${Math.round(2200+S.burn)} kcal</b></div><div class="row"><span>Perubahan berat</span><b>${d>0?'+':''}${d.toFixed(2)} kg</b></div><div class="row"><span>Pusingan joging</span><b>${S.laps}</b></div><div class="row"><span>Gula tambahan (had WHO 50 g)</span><b style="color:${S.sug>50?'#d1432e':'#2e9e4a'}">${Math.round(S.sug)} g</b></div><div class="row"><span>Natrium (had WHO 2000 mg)</span><b style="color:${S.sod>2000?'#d1432e':'#2e9e4a'}">${Math.round(S.sod)} mg</b></div>`;
+ $('sn').innerHTML='<b>Pengajaran hari ini:</b> '+LD[S.day-1]+(S.kin<1400?'<br><br>Anda makan terlalu sedikit (bawah 1400 kcal). Kesihatan menurun. Diet melampau tidak mampan.':'')+(S.sug>50?'<br><br>Gula anda melebihi had WHO. Kurangkan minuman manis dan manisan.':'')+(S.sod>2000?'<br><br>Natrium melebihi had. Kurangkan makanan segera dan bergoreng masin.':'');$('sum').classList.remove('hide')}
+function finish(dead){const b=S.w/(H*H),lost=92-S.w,win=!dead&&b<30&&S.hp>=50;state='end';
+ $('et').textContent=dead?NM+' keletihan!':win?'Misi berjaya!':lost>=3?'Kemajuan yang baik':'Cuba lagi';
+ $('em').textContent=dead?'Kesihatan '+NM+' jatuh terlalu rendah. Perubahan perlu seimbang.':win?'BMI '+NM+' kini di bawah 30. Dari duduk di rumah, dia kini bergerak dan makan dengan bijak.':'Matlamat belum tercapai. Pilih makanan lebih sihat dan jog lebih kerap.';
+ $('es').innerHTML=`<div class="row"><span>Berat turun</span><b>${lost.toFixed(1)} kg</b></div><div class="row"><span>BMI akhir</span><b>${b.toFixed(1)}</b></div><div class="row"><span>Kesihatan</span><b>${Math.round(S.hp)}/100</b></div><div class="row"><span>Skor kuiz</span><b>${S.qs}/${DAYS}</b></div><div class="row"><span>Pilihan makanan sihat / tidak sihat</span><b>${S.ok} / ${S.bad}</b></div>`;$('end').classList.remove('hide')}
+function hide(){['joy','act','lbl','run'].forEach(i=>$(i).classList.add('hide'))}
+function show(){['joy','run'].forEach(i=>$(i).classList.remove('hide'))}
+function begin(){newGame();state='play';['menu','end','sum'].forEach(i=>$(i).classList.add('hide'));show()}
+$('start').onclick=()=>{try{document.documentElement.requestFullscreen().catch(()=>{});screen.orientation.lock('landscape').catch(()=>{})}catch(e){}begin()};$('again').onclick=begin;
+$('nx').onclick=()=>{S.day++;newDay();state='play';$('sum').classList.add('hide');show()};
+function doAct(){if(state=='play'&&act)act.f()}
+const TG=()=>{const o=S.obj;return o==0?[-29,-3]:o==1?[11,-11]:o==2?[11,-17]:o==3?[15.5,-9.4]:o==4?[-25.5,1]:o==5?PC[S.cp]:null};
+function clock(){const m=Math.floor(S.clock),h=Math.floor(m/60);return `${(h+11)%12+1}:${String(m%60).padStart(2,'0')} ${h<12?'AM':'PM'}`}
+function sky(){const c=S.clock,t=cl((c-960)/180,0,1),u=cl((c-1140)/90,0,1),col=new THREE.Color(0xa9dcf2).lerp(new THREE.Color(0xf6a56b),t).lerp(new THREE.Color(0x4a4a7a),u);scene.background.copy(col);scene.fog.color.copy(col);hemi.intensity=.7-.3*u-.05*t;sun.intensity=1.1-.8*u-.3*t;lamp.intensity=.9+.8*u}
+function hud(){const b=S.w/(H*H),t=TG(),o=OBJ[S.obj];
+ $('ot').textContent=o[0];$('od').textContent=o[1]+(S.obj==5?` (${S.cp}/4)`:'')+(t?` · ${Math.round(Math.hypot(t[0]-S.x,t[1]-S.z))} m`:'');
+ $('dy').textContent=`Hari ${S.day}/${DAYS}`;$('clk').textContent=clock();$('w').textContent=S.w.toFixed(1)+' kg';$('bmi').textContent=b.toFixed(1);
+ $('hp').style.width=S.hp+'%';$('hp').style.background=S.hp<30?'#f0735e':'#4cc58b';$('mn').textContent='RM'+S.money;
+ $('bk').textContent=S.basket.length?`Bakul ${S.basket.length}/5 · RM${tot()}`:'';$('bk').style.display=S.basket.length?'block':'none';sky()}
+
+let last=performance.now();
+function loop(now){
+ requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/1000);last=now;updNpcs(dt,now);
+ if(state=='play'){
+  let ix=(keys.KeyD||keys.ArrowRight?1:0)-(keys.KeyA||keys.ArrowLeft?1:0),iy=(keys.KeyW||keys.ArrowUp?1:0)-(keys.KeyS||keys.ArrowDown?1:0),m=Math.min(1,Math.hypot(ix,iy)),jm2=Math.hypot(jx,jy);
+  if(jm2>.1){ix=jx;iy=jy;m=Math.min(1,jm2)}
+  const run=keys.ShiftLeft||keys.ShiftRight||running||jm2>.85,sp=m?(run?6.2:3.4)*(jm2>.1?Math.max(.5,m):1):0;
+  if(S.sit&&m>.4)stand();if(m&&!S.sit){const l=Math.hypot(ix,iy);ix/=l;iy/=l;
+   const dx=ix*Math.cos(camYaw)-iy*Math.sin(camYaw),dz=-ix*Math.sin(camYaw)-iy*Math.cos(camYaw);
+   S.x+=dx*sp*dt;S.z+=dz*sp*dt;let df=Math.atan2(dx,dz)-S.rot;df=Math.atan2(Math.sin(df),Math.cos(df));S.rot+=df*Math.min(1,dt*12);S.burn+=sp*dt*4.3}
+  S.x=cl(S.x,-38,62);S.z=cl(S.z,-23,30);
+  for(const r of walls){if(r.off)continue;const qx=cl(S.x,r.x1,r.x2),qz=cl(S.z,r.z1,r.z2),dx=S.x-qx,dz=S.z-qz,d=Math.hypot(dx,dz);if(d<.5){if(d>0){S.x=qx+dx/d*.5;S.z=qz+dz/d*.5}else S.x+=.5}}
+  S.clock=Math.min(S.clock+dt*4,1260);
+  const o=S.obj,dist=(a,b)=>Math.hypot(S.x-a,S.z-b);
+  if(o==1&&dist(11,-11)<3){S.obj=2;lesson('label')}
+  if(o==5&&dist(PC[0][0],PC[0][1])<8)lesson('jog');
+  if(o==5||o==6){const p=PC[S.cp];if(dist(p[0],p[1])<2.4){S.cp++;if(S.cp==4){S.cp=0;S.laps++;S.hp=cl(S.hp+4,0,100);if(o==5)S.obj=6;toast('Pusingan '+S.laps+' siap! Jantung anda semakin kuat.')}}}
+  act=null;let near=null,nd=2;
+  if(S.obj==2||S.obj==3)slots.forEach(s=>{const d=dist(s.x,s.z);if(d<nd){nd=d;near=s}});
+  if(near){$('lbl').textContent=`${near.f.n} · ${near.f.k} kcal · Gula ${near.f.gs} g · Natrium ${near.f.na} mg · Gred ${near.f.g} · RM${near.f.c}`;$('lbl').classList.remove('hide');if(S.basket.length<5)act={l:'Ambil '+near.f.n,f:()=>take(near.f)}}else $('lbl').classList.add('hide');
+  if(S.obj==0&&dist(-29,-3)<2.6)act={l:'Timbang badan',f:weigh};
+  if(S.obj==3&&dist(15.5,-9.4)<2.8)act={l:'Bayar RM'+tot(),f:pay};
+  if(S.obj==4&&dist(-25.5,1)<3)act={l:'Masak dan makan',f:cook};
+  if(S.obj==6&&!act)act={l:'Tamat hari',f:endDay};
+  if(!act)for(const g of ['house','shop']){const c=g=='house'?[-21,0]:[11,-8];if(dist(c[0],c[1])<3){const op=doors.find(d=>d.grp==g).open;act={l:op?'Tutup pintu':'Buka pintu',f:()=>toggleDoor(g)}}}
+  if(!act&&!S.sit){const st=seats.find(s=>dist(s.x,s.z)<s.r);if(st)act={l:'Duduk',f:()=>sit(st)}}
+  if(S.sit)act={l:'Bangun',f:stand};
+  $('act').classList.toggle('hide',!act);if(act)$('act').textContent=act.l;
+  swing+=dt*sp*1.6;const a=m?Math.sin(swing)*.9:0;PL.lL.rotation.x=a;PL.lR.rotation.x=-a;PL.aL.rotation.x=-a;PL.aR.rotation.x=a;
+  PL.g.position.set(S.x,S.sit?S.sit.top-(PL.hip||1)*SC+.05:0,S.z);PL.g.rotation.y=S.rot;sh.position.set(S.x,.06,S.z);if(S.sit){PL.lL.rotation.x=PL.lR.rotation.x=-1.5;PL.aL.rotation.x=PL.aR.rotation.x=-.5}
+  const t=TG();if(t){ARROW.visible=true;ARROW.position.set(S.x,2.6,S.z);ARROW.rotation.y=Math.atan2(t[0]-S.x,t[1]-S.z)}else ARROW.visible=false;
+  const cpt=(S.obj==5||S.obj==6)?PC[S.cp]:null;CP.visible=!!cpt;if(cpt)CP.position.set(cpt[0],2.5,cpt[1]);
+  if((hudT+=dt)>.1){hud();hudT=0}
+ }else{ARROW.visible=false;CP.visible=false;if(state=='menu'){S.rot+=dt*.7;PL.g.position.set(S.x,0,S.z);PL.g.rotation.y=S.rot;sh.position.set(S.x,.06,S.z)}}
+ doors.forEach(d=>{d.t+=((d.open?1:0)-d.t)*Math.min(1,dt*6);d.pv.rotation.y=d.ang*d.t;d.r.off=d.t>.3});
+ sun.position.set(S.x+22,42,S.z+12);sun.target.position.set(S.x,0,S.z);sun.target.updateMatrixWorld();
+ {let tx,ty,tz,lx,ly,lz;
+ if(state=='menu'){CAMP.set(S.x+2.6,1.3,S.z+1.3);lx=S.x;ly=1.1;lz=S.z+1.3}
+ else{const inH=S.x>-35&&S.x<-21&&S.z>-5&&S.z<5,inS=S.x>4&&S.x<18&&S.z>-20&&S.z<-8,ins=inH||inS,bb=inH?[-34.6,-21.4,-4.6,4.6]:[4.4,17.6,-19.6,-8.4],dd=ins?4.4:8;
+  tx=S.x+Math.sin(camYaw)*dd;tz=S.z+Math.cos(camYaw)*dd;ty=ins?2.2:5.6;if(ins){tx=cl(tx,bb[0],bb[1]);tz=cl(tz,bb[2],bb[3])}
+  const k=Math.min(1,dt*6);CAMP.x+=(tx-CAMP.x)*k;CAMP.y+=(ty-CAMP.y)*k;CAMP.z+=(tz-CAMP.z)*k;lx=S.x;ly=ins?1.1:1.4;lz=S.z}
+ cam.position.copy(CAMP);cam.lookAt(lx,ly,lz)}
+ if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').style.opacity=0}
+ renderer.render(scene,cam)}
+newGame();pickChar(0);requestAnimationFrame(loop);
+</script>
+</body>
+</html>

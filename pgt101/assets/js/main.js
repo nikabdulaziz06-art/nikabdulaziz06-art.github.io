@@ -24,6 +24,8 @@ const PERMAINAN = [
 const SIMULASI = [
   { tajuk: "Pasaraya Sihat", penerangan: "Jadi pekerja pasaraya! Baca label kalori dan Gred A–D, kemudian susun produk di rak yang betul.",
     pautan: GAME_HOST + "pasaraya.html", gambar: "assets/img/game_pasaraya.jpg" },
+  { tajuk: "Perjalanan Amir: Hidup Sihat", penerangan: "Misi 6 hari: timbang badan, beli makanan sihat di kedai, masak, dan berjoging di taman sampai BMI bawah 30!",
+    pautan: "simulasi/perjalanan-amir.html", gambar: "assets/img/game_amir.jpg" },
 ];
 
 const SOON_GAMES = [

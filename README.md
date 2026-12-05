@@ -8,6 +8,7 @@ Topik ESD: **Pemakanan sihat dan gaya hidup aktif**.
 - Versi 3D (mod melintang): https://nikabdulaziz06-art.github.io/3d.html
 - 🚀 Panjat ke Angkasa Sihat: https://nikabdulaziz06-art.github.io/panjat.html
 - 🛒 Pasaraya Sihat (3D gaya blok): https://nikabdulaziz06-art.github.io/pasaraya.html
+- 🎧 Laman Misi Sihat Bersama Nana (podcast, tips & semua permainan): https://nikabdulaziz06-art.github.io/pgt101/
 
 Versi 3D: 3 lorong (leret kiri/kanan atau ◀ ▶), leret ke atas / sentuh untuk lompat, 2 kali untuk lompat tinggi. Paling seronok dalam mod melintang di telefon. Three.js r128 (MIT) disimpan dalam `lib/`.
 

@@ -228,6 +228,16 @@ button { font: inherit; color: inherit; }
 .confetti { position: fixed; top: -20px; width: 12px; height: 16px; z-index: 100; pointer-events: none; animation: fall linear forwards; }
 @keyframes fall { to { transform: translateY(110vh) rotate(720deg); } }
 
+/* ---------- video pembukaan ---------- */
+.intro { position: fixed; inset: 0; z-index: 200; background: #0d1430; display: flex; align-items: center; justify-content: center; transition: opacity .6s ease; }
+.intro.hide { opacity: 0; pointer-events: none; }
+.intro video { width: 100%; height: 100%; object-fit: contain; background: #0d1430; }
+.intro-btns { position: absolute; right: 16px; bottom: 16px; left: 16px; display: flex; gap: 10px; justify-content: flex-end; flex-wrap: wrap; }
+.intro-btn { font: inherit; font-weight: 800; font-size: 1rem; padding: .7rem 1.2rem; border-radius: 999px; border: 3px solid var(--ink); background: #fff; color: var(--ink); cursor: pointer; box-shadow: 0 4px 0 rgba(0,0,0,.35); }
+.intro-skip { background: var(--yellow); }
+.intro-btn:focus-visible { outline: 4px solid var(--sky); outline-offset: 2px; }
+body.intro-open { overflow: hidden; }
+
 /* ---------- responsive ---------- */
 @media (max-width: 980px) {
   .tips { grid-template-columns: repeat(2, 1fr); }

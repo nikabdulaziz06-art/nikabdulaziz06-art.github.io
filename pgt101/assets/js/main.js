@@ -38,6 +38,33 @@ const SOON_SIMS = [
   { ikon: "😴", tajuk: "Simulasi 2", penerangan: "Simulasi kedua akan muncul di sini." },
 ];
 
+/* ---------------- video pembukaan ---------------- */
+(function () {
+  const intro = document.getElementById("intro");
+  if (!intro) return;
+  const v = document.getElementById("intro-video");
+  const soundBtn = document.getElementById("intro-sound");
+  let closed = false;
+  document.body.classList.add("intro-open");
+  function close() {
+    if (closed) return;
+    closed = true;
+    v.pause();
+    intro.classList.add("hide");
+    document.body.classList.remove("intro-open");
+    setTimeout(() => intro.remove(), 700);
+  }
+  function setSoundLabel() { soundBtn.textContent = v.muted ? "🔊 Hidupkan bunyi" : "🔇 Senyapkan"; }
+  // cuba main dengan bunyi; jika pelayar menghalang, main tanpa bunyi
+  v.muted = false;
+  v.play().then(setSoundLabel).catch(() => { v.muted = true; setSoundLabel(); v.play().catch(close); });
+  soundBtn.addEventListener("click", () => { v.muted = !v.muted; if (v.paused) v.play(); setSoundLabel(); });
+  document.getElementById("intro-skip").addEventListener("click", close);
+  document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
+  v.addEventListener("ended", close);
+  v.addEventListener("error", close);
+})();
+
 /* ---------------- podcast ---------------- */
 const EPISODES = [
   { src: "videos/episod1_rahsia_pinggan_sihat_nana.mp4", poster: "assets/img/poster_ep1.jpg",

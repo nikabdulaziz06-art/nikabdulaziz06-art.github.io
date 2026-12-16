@@ -12,30 +12,19 @@
    ========================================================= */
 const GAME_HOST = "https://nikabdulaziz06-art.github.io/";
 
+// Setiap item ada dua versi bahasa: BM dan English
 const PERMAINAN = [
-  { tajuk: "Lari Sihat: Misi Tenaga", penerangan: "Jawab soalan untuk dapat tenaga ⚡, lompat halangan dan kutip makanan sihat! Ada 5 zon.",
-    pautan: GAME_HOST + "index.html", gambar: "assets/img/game_lari.jpg" },
-  { tajuk: "Lari Sihat 3D", penerangan: "Versi 3D dengan 3 lorong. Leret untuk tukar lorong. Paling seronok dalam mod melintang!",
-    pautan: GAME_HOST + "3d.html", gambar: "assets/img/game_lari3d.jpg" },
-  { tajuk: "Panjat ke Angkasa Sihat", penerangan: "Lompat dari pokok gergasi hingga ke angkasa lepas. Jawab soalan kesihatan setiap 10 saat!",
-    pautan: GAME_HOST + "panjat.html", gambar: "assets/img/game_panjat.jpg" },
+  { tajuk: "Lari Sihat 3D: Lompat Bertenaga", penerangan: "Jawab soalan untuk dapat tenaga ⚡, lompat halangan dan kutip makanan sihat dalam 3 lorong!",
+    gambar: "assets/img/game_lari3d.jpg",
+    versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Lari Sihat 3D", pautan: GAME_HOST + "3d.html" },
+             { label: "🇬🇧 Play (English)", tajuk: "Healthy Run 3D", pautan: GAME_HOST + "3d-en.html" } ] },
 ];
 
 const SIMULASI = [
-  { tajuk: "Pasaraya Sihat", penerangan: "Jadi pekerja pasaraya! Baca label kalori dan Gred A–D, kemudian susun produk di rak yang betul.",
-    pautan: GAME_HOST + "pasaraya.html", gambar: "assets/img/game_pasaraya.jpg" },
-  { tajuk: "Perjalanan Amir: Hidup Sihat", penerangan: "Misi 6 hari: timbang badan, beli makanan sihat di kedai, masak, dan berjoging di taman sampai BMI bawah 30!",
-    pautan: "simulasi/perjalanan-amir.html", gambar: "assets/img/game_amir.jpg" },
-];
-
-const SOON_GAMES = [
-  { ikon: "🍽️", tajuk: "Permainan 1", penerangan: "Permainan pertama akan muncul di sini." },
-  { ikon: "🏃", tajuk: "Permainan 2", penerangan: "Permainan kedua akan muncul di sini." },
-  { ikon: "💧", tajuk: "Permainan 3", penerangan: "Permainan ketiga akan muncul di sini." },
-];
-const SOON_SIMS = [
-  { ikon: "🫀", tajuk: "Simulasi 1", penerangan: "Simulasi pertama akan muncul di sini." },
-  { ikon: "😴", tajuk: "Simulasi 2", penerangan: "Simulasi kedua akan muncul di sini." },
+  { tajuk: "Perjalanan Amir: Hidup Sihat", penerangan: "Misi 6 hari: timbang badan, beli makanan sihat, masak dan berjoging sampai BMI bawah 30!",
+    gambar: "assets/img/game_amir.jpg",
+    versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Perjalanan Amir", pautan: "simulasi/perjalanan-amir.html" },
+             { label: "🇬🇧 Play (English)", tajuk: "Amir's Journey", pautan: "simulasi/perjalanan-amir-en.html" } ] },
 ];
 
 /* ---------------- video pembukaan ---------------- */
@@ -67,12 +56,10 @@ const SOON_SIMS = [
 
 /* ---------------- podcast ---------------- */
 const EPISODES = [
-  { src: "videos/episod1_rahsia_pinggan_sihat_nana.mp4", poster: "assets/img/poster_ep1.jpg",
+  { src: "videos/episod1_rahsia_pinggan_sihat_nana.mp4", poster: "assets/img/poster_ep1.jpg", badge: "🇲🇾 Bahasa Melayu",
     title: "Rahsia Pinggan Sihat Nana", desc: "Suku-suku separuh: separuh sayur dan buah, suku karbohidrat, suku protein." },
-  { src: "videos/episod2_jom_gerak_jangan_jadi_patung.mp4", poster: "assets/img/poster_ep2.jpg",
-    title: "Jom Gerak, Jangan Jadi Patung!", desc: "Kenapa badan perlu bergerak, dan kenapa air kosong lebih baik daripada minuman manis." },
-  { src: "videos/episod3_selamatkan_waktu_tidur.mp4", poster: "assets/img/poster_ep3.jpg",
-    title: "Selamatkan Waktu Tidur", desc: "Kanak-kanak perlukan 9 hingga 12 jam tidur setiap malam. Jom tidur awal!" },
+  { src: "videos/episod1_rahsia_pinggan_sihat_nana_en.mp4", poster: "assets/img/poster_ep1.jpg", badge: "🇬🇧 English",
+    title: "Nana's Healthy Plate Secret", desc: "Quarter, quarter, half: half vegetables and fruit, a quarter carbohydrates, a quarter protein." },
 ];
 
 const player = document.getElementById("player");
@@ -84,7 +71,7 @@ function loadEpisode(i, autoplay) {
   const ep = EPISODES[i];
   player.poster = ep.poster;
   player.src = ep.src;
-  document.getElementById("now-badge").textContent = `Episod ${i + 1}`;
+  document.getElementById("now-badge").textContent = ep.badge;
   document.getElementById("now-title").textContent = ep.title;
   document.getElementById("now-desc").textContent = ep.desc;
   epButtons.forEach((b, j) => b.classList.toggle("active", j === i));
@@ -114,7 +101,6 @@ player.addEventListener("ended", () => {
   const s = getStars();
   if (!s.includes(current)) { s.push(current); saveStars(s); confetti(); }
   renderStars();
-  if (current < EPISODES.length - 1) setTimeout(() => loadEpisode(current + 1, false), 1200);
 });
 renderStars();
 
@@ -138,39 +124,40 @@ document.querySelectorAll(".tip").forEach(t => t.addEventListener("click", () =>
 /* ---------------- games & sims ---------------- */
 const dialog = document.getElementById("play-dialog");
 const frame = document.getElementById("play-frame");
-function openPlay(item) {
-  document.getElementById("play-title").textContent = item.tajuk;
-  document.getElementById("play-newtab").href = item.pautan;
-  frame.src = item.pautan;
+function openPlay(v) {
+  document.getElementById("play-title").textContent = v.tajuk;
+  document.getElementById("play-newtab").href = v.pautan;
+  frame.src = v.pautan;
   dialog.showModal();
 }
 document.getElementById("play-close").addEventListener("click", () => dialog.close());
 dialog.addEventListener("close", () => { frame.src = "about:blank"; });
 
-function renderCards(el, items, soon) {
-  const list = items.length ? items : soon;
+function renderCards(el, items) {
   el.innerHTML = "";
-  list.forEach((item, i) => {
-    const ready = items.length > 0;
-    const card = document.createElement(ready ? "button" : "div");
-    card.className = "card" + (ready ? "" : " soon");
-    const thumb = item.gambar
-      ? `<img src="${item.gambar}" alt="" loading="lazy">`
-      : `<span>${item.ikon || "🎲"}</span>`;
+  items.forEach((item, i) => {
+    const card = document.createElement("div");
+    card.className = "card";
     card.innerHTML = `
-      <div class="card-thumb th-${(i % 6) + 1}">${thumb}</div>
+      <div class="card-thumb th-${(i % 6) + 1}"><img src="${item.gambar}" alt="" loading="lazy"></div>
       <div class="card-body">
         <h3></h3><p></p>
-        <span class="play">${ready ? "▶ Main sekarang" : "⏳ Akan datang"}</span>
+        <div class="lang-btns"></div>
       </div>`;
     card.querySelector("h3").textContent = item.tajuk;
     card.querySelector("p").textContent = item.penerangan;
-    if (ready) card.addEventListener("click", () => openPlay(item));
+    item.versi.forEach(v => {
+      const b = document.createElement("button");
+      b.className = "lang-btn";
+      b.textContent = v.label;
+      b.addEventListener("click", () => openPlay(v));
+      card.querySelector(".lang-btns").appendChild(b);
+    });
     el.appendChild(card);
   });
 }
-renderCards(document.getElementById("game-list"), PERMAINAN, SOON_GAMES);
-renderCards(document.getElementById("sim-list"), SIMULASI, SOON_SIMS);
+renderCards(document.getElementById("game-list"), PERMAINAN);
+renderCards(document.getElementById("sim-list"), SIMULASI);
 
 /* ---------------- mobile nav ---------------- */
 const toggle = document.querySelector(".nav-toggle");

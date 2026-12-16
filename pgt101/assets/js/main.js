@@ -32,7 +32,6 @@ const SIMULASI = [
   const intro = document.getElementById("intro");
   if (!intro) return;
   const v = document.getElementById("intro-video");
-  const soundBtn = document.getElementById("intro-sound");
   let closed = false;
   document.body.classList.add("intro-open");
   function close() {
@@ -43,11 +42,22 @@ const SIMULASI = [
     document.body.classList.remove("intro-open");
     setTimeout(() => intro.remove(), 700);
   }
-  function setSoundLabel() { soundBtn.textContent = v.muted ? "🔊 Hidupkan bunyi" : "🔇 Senyapkan"; }
-  // cuba main dengan bunyi; jika pelayar menghalang, main tanpa bunyi
+  // main terus dengan bunyi. Jika pelayar menyekat bunyi automatik (biasa di telefon),
+  // video dimainkan dahulu, dan bunyi dihidupkan sebaik sahaja pengguna menyentuh skrin.
   v.muted = false;
-  v.play().then(setSoundLabel).catch(() => { v.muted = true; setSoundLabel(); v.play().catch(close); });
-  soundBtn.addEventListener("click", () => { v.muted = !v.muted; if (v.paused) v.play(); setSoundLabel(); });
+  v.volume = 1;
+  v.play().catch(() => {
+    v.muted = true;
+    v.play().catch(() => {});
+    const unmute = e => {
+      if (e.target && e.target.id === "intro-skip") return;
+      v.muted = false;
+      if (v.currentTime < 4) v.currentTime = 0;
+      v.play().catch(() => {});
+      ["pointerdown", "touchstart", "keydown"].forEach(ev => document.removeEventListener(ev, unmute, true));
+    };
+    ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unmute, true));
+  });
   document.getElementById("intro-skip").addEventListener("click", close);
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });
   v.addEventListener("ended", close);

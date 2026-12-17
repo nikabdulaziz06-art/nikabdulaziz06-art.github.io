@@ -1,0 +1,464 @@
+<!doctype html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="theme-color" content="#1b1045">
+<title>Gelembung Sihat · Healthy Bubbles</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#2d2a5a;--pink:#ff4f98;--yellow:#ffd23f;--green:#22c55e;--red:#ef4444;--blue:#3fa9ff;--purple:#8b5cf6}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+html,body{margin:0;height:100%;overflow:hidden;background:#1b1045;color:#fff;font-family:"Fredoka",system-ui,-apple-system,"Segoe UI",sans-serif}
+#cam{position:fixed;inset:0;width:100%;height:100%;object-fit:cover;transform:scaleX(-1);filter:saturate(1.1) brightness(.85)}
+#bgfx{position:fixed;inset:0;background:radial-gradient(circle at 50% 50%,#2a1a6e55,#12082ecc 80%)}
+body.nocam #bgfx{background:radial-gradient(circle at 50% 40%,#3b2a8f,#140a38 75%)}
+#cv{position:fixed;inset:0;width:100%;height:100%;touch-action:none}
+.hud{position:fixed;z-index:5;pointer-events:none}
+#qcard{top:14px;left:50%;transform:translateX(-50%);background:#fff;color:var(--ink);border-radius:22px;padding:10px 26px 12px;text-align:center;border:5px solid var(--yellow);box-shadow:0 7px 0 #e0a800,0 12px 30px #0006;min-width:min(560px,80vw)}
+#qcard small{display:block;color:var(--purple);font-weight:700;letter-spacing:1px;font-size:14px}
+#qcard b{display:block;font-size:clamp(20px,2.6vw,30px);line-height:1.2}
+#qcard .food{font-size:clamp(22px,2.8vw,32px);color:var(--pink)}
+#left{top:16px;left:16px;display:flex;flex-direction:column;gap:8px}
+#right{top:16px;right:16px;width:210px;display:flex;flex-direction:column;gap:10px}
+.pill{background:#ffffffee;color:var(--ink);border-radius:16px;padding:8px 14px;font-weight:700;box-shadow:0 5px 0 #0003}
+.pill small{display:block;font-size:12px;opacity:.7;letter-spacing:.5px}
+.pill strong{font-size:22px}
+#timer{background:linear-gradient(180deg,#ffe36e,#ffc21a);color:#6b3b00;text-align:center;border-radius:20px;padding:10px 12px;box-shadow:0 6px 0 #d99a00}
+#timer small{display:block;font-weight:700;font-size:13px;letter-spacing:1px}
+#timer b{display:block;font-size:40px;line-height:1.05;font-variant-numeric:tabular-nums}
+#recs{background:#ffffffee;color:var(--ink);border-radius:18px;padding:8px 12px;font-size:14px;box-shadow:0 5px 0 #0003}
+#recs h4{margin:0 0 4px;font-size:14px;color:var(--purple)}
+#recs ol{margin:0;padding-left:20px}#recs li{display:flex;justify-content:space-between;gap:6px}
+#recs li span:first-child{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#dots{display:flex;gap:6px}#dots i{width:22px;height:22px;border-radius:50%;background:#ffffff55;border:3px solid #fff}
+#dots i.done{background:var(--green)}#dots i.now{background:var(--yellow);animation:blink 1s infinite}
+@keyframes blink{50%{opacity:.5}}
+#hint{bottom:14px;left:50%;transform:translateX(-50%);background:#000a;border-radius:99px;padding:8px 18px;font-weight:600;font-size:16px;white-space:nowrap}
+#fb{top:24%;left:50%;transform:translate(-50%,-50%) scale(.8);opacity:0;transition:all .25s;background:#fff;color:var(--ink);border-radius:24px;padding:14px 24px;text-align:center;max-width:min(560px,86vw);box-shadow:0 12px 40px #0008;z-index:6}
+#fb.show{opacity:1;transform:translate(-50%,-50%) scale(1)}
+#fb b{display:block;font-size:30px}#fb.ok{border:6px solid var(--green)}#fb.no{border:6px solid var(--red)}
+#fb.ok b{color:#15803d}#fb.no b{color:#dc2626}
+#fb p{margin:6px 0 0;font-size:18px;line-height:1.35}
+#tools{bottom:14px;right:16px;pointer-events:auto;display:flex;gap:8px}
+#tools button{width:48px;height:48px;border-radius:14px;border:0;background:#ffffffdd;font-size:22px;cursor:pointer;box-shadow:0 4px 0 #0003}
+.ov{position:fixed;inset:0;z-index:10;display:none;align-items:center;justify-content:center;padding:16px;background:#1b1045cc;overflow:auto}
+.ov.show{display:flex}
+.card{width:min(620px,100%);background:#fff;color:var(--ink);border-radius:28px;padding:22px 24px;text-align:center;border:6px solid var(--yellow);box-shadow:0 10px 0 #e0a800,0 20px 60px #0008;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.title{font-size:clamp(34px,5vw,48px);font-weight:700;line-height:1;color:var(--pink);text-shadow:0 3px 0 #ffd0e6}
+.title em{display:block;font-style:normal;color:var(--purple);font-size:.62em;margin-top:6px;text-shadow:none}
+.card p{color:#6b679a;font-size:17px;line-height:1.45;margin:10px 0}
+.steps{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:left}
+.steps div{border-radius:16px;padding:10px;font-size:14.5px;line-height:1.3}
+.steps div:nth-child(1){background:#d6f0ff}.steps div:nth-child(2){background:#fff4b8}.steps div:nth-child(3){background:#ffd9e8}
+.steps b{display:block;font-size:28px}
+label{display:block;font-weight:700;font-size:13px;letter-spacing:1px;color:var(--purple);margin-top:8px}
+input{font:inherit;font-size:20px;width:100%;max-width:340px;padding:10px 14px;border-radius:14px;border:3px solid #e6dcff;text-align:center;margin-top:4px;color:var(--ink)}
+.btn{font:inherit;font-weight:700;border:0;border-radius:18px;padding:13px 24px;font-size:20px;cursor:pointer;color:#6b3b00;background:linear-gradient(180deg,#ffe36e,#ffc21a);box-shadow:0 6px 0 #d99a00;margin-top:14px}
+.btn:active{transform:translateY(4px);box-shadow:0 2px 0 #d99a00}
+.btn.alt{background:#efeaff;color:var(--ink);box-shadow:0 5px 0 #d4c8ff;font-size:16px}
+.lang{display:inline-flex;background:#efeaff;border-radius:99px;padding:4px;margin-bottom:6px}
+.lang button{font:inherit;font-weight:700;border:0;border-radius:99px;padding:6px 14px;background:none;color:var(--ink);cursor:pointer}
+.lang button.on{background:var(--purple);color:#fff}
+.small{font-size:13px;color:#8a86b8;margin-top:10px}
+#loadMsg{font-weight:700;color:var(--purple);min-height:1.4em}
+.res{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px;margin:12px 0}
+.res div{background:#f3eeff;border-radius:16px;padding:10px}.res small{display:block;color:#6b679a;font-weight:600}.res b{font-size:28px}
+.stars{font-size:48px;letter-spacing:4px}
+#countOv{background:transparent;pointer-events:none}
+#countNum{font-size:min(34vw,260px);font-weight:700;color:#fff;text-shadow:0 8px 0 var(--pink),0 0 40px #000a;animation:pop .5s}
+#countTxt{position:fixed;bottom:22%;left:0;right:0;text-align:center;font-size:26px;font-weight:700;text-shadow:0 2px 10px #000}
+@media(max-width:820px){#right{width:160px}#timer b{font-size:30px}.steps{grid-template-columns:1fr}#recs{display:none}}
+</style>
+</head>
+<body class="nocam">
+<video id="cam" playsinline muted></video>
+<div id="bgfx"></div>
+<canvas id="cv"></canvas>
+
+<div class="hud" id="qcard" hidden><small id="qNo">SOALAN 1 / 5</small><b id="qAsk">Makanan ini sihat atau tidak?</b><span class="food" id="qFood"></span></div>
+<div class="hud" id="left" hidden><div class="pill"><small id="lblProg">KEMAJUAN</small><div id="dots"></div></div><div class="pill"><small id="lblWrong">SALAH</small><strong id="wrong">0</strong></div></div>
+<div class="hud" id="right" hidden><div id="timer"><small id="lblTime">⏱️ MASA</small><b id="time">0.0s</b></div><div id="recs"><h4 id="lblRec">🏆 REKOD MASA</h4><ol id="recList"></ol></div></div>
+<div class="hud" id="hint" hidden></div>
+<div class="hud" id="fb"><b></b><p></p></div>
+<div class="hud" id="tools" hidden><button id="musicBtn" aria-label="Music">🎵</button><button id="homeBtn" aria-label="Menu">🏠</button></div>
+
+<div class="ov show" id="startOv"><div class="card">
+  <div class="lang"><button data-l="ms" class="on">🇲🇾 BM</button><button data-l="en">🇬🇧 English</button></div>
+  <div class="title" id="tTitle">GELEMBUNG SIHAT!<em>Tangkap · Bawa · Jawab</em></div>
+  <p id="tIntro"></p>
+  <div class="steps"><div><b>✋</b><span id="s1"></span></div><div><b>🫧</b><span id="s2"></span></div><div><b>🌀</b><span id="s3"></span></div></div>
+  <label for="name" id="tName">NAMA MURID</label>
+  <input id="name" maxlength="16" autocomplete="off">
+  <div><button class="btn" id="startBtn">▶ MULA (KAMERA)</button></div>
+  <div><button class="btn alt" id="mouseBtn">🖱️ Tiada kamera? Guna tetikus</button></div>
+  <div id="loadMsg"></div>
+  <div class="small" id="tNote"></div>
+</div></div>
+
+<div class="ov" id="countOv"><div id="countNum">3</div><div id="countTxt"></div></div>
+
+<div class="ov" id="endOv"><div class="card">
+  <div class="stars" id="eStars">⭐⭐⭐</div>
+  <div class="title" id="eTitle" style="font-size:38px">TAHNIAH!</div>
+  <div class="res"><div><small id="eLblTime">Masa</small><b id="eTime">0.0s</b></div><div><small id="eLblOk">Betul</small><b>5/5</b></div><div><small id="eLblWrong">Salah</small><b id="eWrong">0</b></div></div>
+  <p id="eMsg"></p>
+  <div><button class="btn" id="againBtn">↻ MAIN LAGI</button> <button class="btn alt" id="menuBtn">🏠 MENU</button></div>
+</div></div>
+
+<script src="lib/music.js"></script>
+<script type="module">
+import { FilesetResolver, HandLandmarker } from "./lib/mediapipe/vision_bundle.mjs";
+const $ = id => document.getElementById(id);
+
+// ---------------- text (BM / English) ----------------
+const T = {
+  ms: {
+    title: 'GELEMBUNG SIHAT!<em>Tangkap · Bawa · Jawab</em>',
+    intro: 'Gerakkan <b>tangan</b> di depan kamera. Setiap soalan ada satu makanan. Adakah ia <b>SIHAT</b> atau <b>TIDAK SIHAT</b>? Jawab <b>5 soalan</b> secepat mungkin!',
+    s1: 'Angkat tangan. Hujung jari telunjuk ialah penunjuk anda',
+    s2: 'Sentuh gelembung jawapan (atau cubit jari) untuk tangkap',
+    s3: 'Bawa atau baling gelembung ke dalam portal',
+    name: 'NAMA MURID', namePh: 'Tulis nama anda', start: '▶ MULA (KAMERA)', mouse: '🖱️ Tiada kamera? Guna tetikus',
+    note: 'Paling sesuai di laptop dengan kamera. Benarkan akses kamera bila diminta. Video kamera tidak disimpan atau dihantar ke mana-mana.',
+    loadCam: '📷 Membuka kamera…', loadModel: '✋ Memuatkan pengesan tangan…', camFail: 'Kamera tidak dapat dibuka. Main dengan tetikus.',
+    qno: n => `SOALAN ${n} / 5`, ask: 'Makanan ini SIHAT atau TIDAK SIHAT?',
+    yes: 'SIHAT', no: 'TIDAK SIHAT', prog: 'KEMAJUAN', wrong: 'SALAH', time: '⏱️ MASA', rec: '🏆 REKOD MASA', noRec: 'Belum ada rekod',
+    hintHand: '✋ Sentuh gelembung jawapan dan bawa ke portal di tengah', hintMouse: '🖱️ Seret gelembung jawapan ke portal di tengah', hintNoHand: '🙋 Angkat tangan anda di depan kamera',
+    ok: 'BETUL! 🎉', bad: 'CUBA LAGI! 💪', ready: 'Bersedia!', go: 'MULA!',
+    end: 'TAHNIAH', eTime: 'Masa', eOk: 'Betul', eWrong: 'Salah', again: '↻ MAIN LAGI', menu: '🏠 MENU',
+    newRec: '🏆 Rekod baru! Masa terpantas setakat ini.', fast: s => `Bagus! Anda siap dalam ${s}. Cuba lagi untuk lebih pantas!`,
+    player: 'Pemain'
+  },
+  en: {
+    title: 'HEALTHY BUBBLES!<em>Grab · Carry · Answer</em>',
+    intro: 'Move your <b>hand</b> in front of the camera. Each question shows a food. Is it <b>HEALTHY</b> or <b>NOT HEALTHY</b>? Answer <b>5 questions</b> as fast as you can!',
+    s1: 'Raise your hand. Your index fingertip is your pointer',
+    s2: 'Touch an answer bubble (or pinch your fingers) to grab it',
+    s3: 'Carry or throw the bubble into the portal',
+    name: "PUPIL'S NAME", namePh: 'Type your name', start: '▶ START (CAMERA)', mouse: '🖱️ No camera? Use the mouse',
+    note: 'Best on a laptop with a camera. Allow camera access when asked. The camera video is not saved or sent anywhere.',
+    loadCam: '📷 Opening the camera…', loadModel: '✋ Loading the hand tracker…', camFail: 'The camera could not be opened. Playing with the mouse.',
+    qno: n => `QUESTION ${n} / 5`, ask: 'Is this food HEALTHY or NOT HEALTHY?',
+    yes: 'HEALTHY', no: 'NOT HEALTHY', prog: 'PROGRESS', wrong: 'WRONG', time: '⏱️ TIME', rec: '🏆 TIME RECORDS', noRec: 'No records yet',
+    hintHand: '✋ Touch an answer bubble and carry it to the portal', hintMouse: '🖱️ Drag an answer bubble into the portal', hintNoHand: '🙋 Raise your hand in front of the camera',
+    ok: 'CORRECT! 🎉', bad: 'TRY AGAIN! 💪', ready: 'Get ready!', go: 'GO!',
+    end: 'WELL DONE', eTime: 'Time', eOk: 'Correct', eWrong: 'Wrong', again: '↻ PLAY AGAIN', menu: '🏠 MENU',
+    newRec: '🏆 New record! The fastest time so far.', fast: s => `Great! You finished in ${s}. Play again to be even faster!`,
+    player: 'Player'
+  }
+};
+// food: e = emoji, h = healthy?, ms/en = [name, reason]
+const FOODS = [
+  {e:"🍎", h:1, ms:["Epal","Buah segar kaya serat dan vitamin."], en:["Apple","Fresh fruit is full of fibre and vitamins."]},
+  {e:"🥦", h:1, ms:["Brokoli","Sayur hijau membantu badan kuat dan sihat."], en:["Broccoli","Green vegetables keep your body strong."]},
+  {e:"🍌", h:1, ms:["Pisang","Pisang memberi tenaga untuk bermain."], en:["Banana","Bananas give you energy to play."]},
+  {e:"🥛", h:1, ms:["Susu","Susu ada kalsium untuk tulang dan gigi."], en:["Milk","Milk has calcium for bones and teeth."]},
+  {e:"🐟", h:1, ms:["Ikan","Ikan ialah protein untuk membina otot."], en:["Fish","Fish is protein that builds muscles."]},
+  {e:"💧", h:1, ms:["Air kosong","Air kosong tiada gula. Minuman terbaik!"], en:["Plain water","Water has no sugar. The best drink!"]},
+  {e:"🥕", h:1, ms:["Lobak merah","Lobak merah baik untuk mata."], en:["Carrot","Carrots are good for your eyes."]},
+  {e:"🥤", h:0, ms:["Air bergas","Satu tin ada kira-kira 9 sudu teh gula!"], en:["Fizzy drink","One can has about 9 teaspoons of sugar!"]},
+  {e:"🍩", h:0, ms:["Donat","Tinggi gula dan minyak."], en:["Doughnut","High in sugar and oil."]},
+  {e:"🍬", h:0, ms:["Gula-gula","Hampir semuanya gula, boleh rosakkan gigi."], en:["Candy","Almost all sugar, it can hurt your teeth."]},
+  {e:"🍟", h:0, ms:["Kentang goreng","Berminyak dan masin."], en:["French fries","Oily and salty."]},
+  {e:"🍦", h:0, ms:["Aiskrim","Tinggi gula. Makan sekali-sekala sahaja."], en:["Ice cream","High in sugar. Only once in a while."]},
+  {e:"🍰", h:0, ms:["Kek","Kek banyak gula dan lemak."], en:["Cake","Cake has lots of sugar and fat."]},
+  {e:"🍫", h:0, ms:["Coklat","Coklat manis tinggi gula."], en:["Chocolate","Sweet chocolate is high in sugar."]},
+];
+
+let lang = "ms";
+try { const q = new URLSearchParams(location.search).get("lang"); if (q === "en" || q === "ms") lang = q; else lang = localStorage.getItem("gelembungLang") || "ms"; } catch (e) {}
+const t = () => T[lang];
+function applyLang() {
+  const L = t(); document.documentElement.lang = lang === "en" ? "en" : "ms";
+  $("tTitle").innerHTML = L.title; $("tIntro").innerHTML = L.intro;
+  $("s1").textContent = L.s1; $("s2").textContent = L.s2; $("s3").textContent = L.s3;
+  $("tName").textContent = L.name; $("name").placeholder = L.namePh; $("startBtn").textContent = L.start; $("mouseBtn").textContent = L.mouse; $("tNote").textContent = L.note;
+  $("lblProg").textContent = L.prog; $("lblWrong").textContent = L.wrong; $("lblTime").textContent = L.time; $("lblRec").textContent = L.rec;
+  $("eLblTime").textContent = L.eTime; $("eLblOk").textContent = L.eOk; $("eLblWrong").textContent = L.eWrong;
+  $("againBtn").textContent = L.again; $("menuBtn").textContent = L.menu;
+  document.querySelectorAll(".lang button").forEach(b => b.classList.toggle("on", b.dataset.l === lang));
+  renderRecs();
+}
+document.querySelectorAll(".lang button").forEach(b => b.onclick = () => { lang = b.dataset.l; try { localStorage.setItem("gelembungLang", lang); } catch (e) {} applyLang(); });
+
+// ---------------- records ----------------
+const RK = "gelembungSihatRekod";
+const getRecs = () => { try { return JSON.parse(localStorage.getItem(RK)) || []; } catch (e) { return []; } };
+const fmt = s => s < 60 ? s.toFixed(1) + "s" : `${Math.floor(s / 60)}:${(s % 60).toFixed(1).padStart(4, "0")}`;
+function addRec(n, s, w) { const r = getRecs(); r.push({n, s, w, d: Date.now()}); r.sort((a, b) => a.s - b.s); try { localStorage.setItem(RK, JSON.stringify(r.slice(0, 50))); } catch (e) {} return r; }
+function renderRecs() {
+  const r = getRecs().slice(0, 5), ol = $("recList"); ol.innerHTML = "";
+  if (!r.length) { ol.innerHTML = `<li><span>${t().noRec}</span></li>`; return; }
+  r.forEach(x => { const li = document.createElement("li"); const a = document.createElement("span"); a.textContent = x.n; const b = document.createElement("span"); b.textContent = fmt(x.s); li.append(a, b); ol.appendChild(li); });
+}
+
+// ---------------- canvas ----------------
+const cv = $("cv"), ctx = cv.getContext("2d"), video = $("cam");
+let W = 0, H = 0, DPR = 1;
+function resize() { DPR = Math.min(2, devicePixelRatio || 1); W = innerWidth; H = innerHeight; cv.width = W * DPR; cv.height = H * DPR; ctx.setTransform(DPR, 0, 0, DPR, 0, 0); layout(); }
+addEventListener("resize", resize);
+const S = () => Math.min(W, H);
+const portal = {x: 0, y: 0, r: 0};
+let bubbles = [];
+function layout() {
+  portal.x = W / 2; portal.y = H * 0.55; portal.r = S() * 0.15;
+  bubbles.forEach(b => { b.hx = W / 2 + b.side * Math.min(W * 0.33, S() * 0.62); b.hy = H * 0.72; b.r = S() * 0.105; });
+}
+
+// ---------------- sound effects ----------------
+let AC = null;
+function beep(f, d, type = "sine", v = .12, when = 0) {
+  try { AC = AC || new (window.AudioContext || window.webkitAudioContext)(); const o = AC.createOscillator(), g = AC.createGain(), s = AC.currentTime + when;
+    o.type = type; o.frequency.setValueAtTime(f, s); g.gain.setValueAtTime(v, s); g.gain.exponentialRampToValueAtTime(.001, s + d); o.connect(g).connect(AC.destination); o.start(s); o.stop(s + d + .02); } catch (e) {}
+}
+const sfx = {
+  grab: () => beep(660, .08, "triangle", .1),
+  ok: () => [523, 659, 784, 1047].forEach((f, i) => beep(f, .16, "triangle", .12, i * .07)),
+  bad: () => { beep(220, .25, "sawtooth", .07); beep(180, .3, "sawtooth", .06, .1); },
+  tick: () => beep(880, .07, "square", .05),
+  go: () => beep(1175, .25, "triangle", .12),
+};
+
+// ---------------- hand tracking ----------------
+let landmarker = null, useHand = false, lastVT = -1;
+const hand = {seen: false, x: 0, y: 0, sx: 0, sy: 0, pinch: false, lm: null, lost: 0, vx: 0, vy: 0};
+async function startCamera() {
+  $("loadMsg").textContent = t().loadCam;
+  const stream = await navigator.mediaDevices.getUserMedia({video: {width: {ideal: 1280}, height: {ideal: 720}, facingMode: "user"}, audio: false});
+  video.srcObject = stream; await video.play(); document.body.classList.remove("nocam");
+  $("loadMsg").textContent = t().loadModel;
+  const fs = await FilesetResolver.forVisionTasks(new URL("./lib/mediapipe/wasm", location.href).href);
+  const opts = d => ({baseOptions: {modelAssetPath: new URL("./lib/mediapipe/hand_landmarker.task", location.href).href, delegate: d}, runningMode: "VIDEO", numHands: 1,
+    minHandDetectionConfidence: .5, minHandPresenceConfidence: .5, minTrackingConfidence: .5});
+  try { landmarker = await HandLandmarker.createFromOptions(fs, opts("GPU")); } catch (e) { landmarker = await HandLandmarker.createFromOptions(fs, opts("CPU")); }
+  useHand = true; $("loadMsg").textContent = "";
+}
+function toScreen(p) {  // mirrored, object-fit: cover
+  const vw = video.videoWidth || 1280, vh = video.videoHeight || 720, k = Math.max(W / vw, H / vh), dw = vw * k, dh = vh * k;
+  return [(W - dw) / 2 + (1 - p.x) * dw, (H - dh) / 2 + p.y * dh];
+}
+const dist = (a, b) => Math.hypot(a.x - b.x, a.y - b.y);
+function trackHand(dt) {
+  if (!useHand || video.readyState < 2) return;
+  if (video.currentTime === lastVT) return; lastVT = video.currentTime;
+  let res; try { res = landmarker.detectForVideo(video, performance.now()); } catch (e) { return; }
+  const lm = res && res.landmarks && res.landmarks[0];
+  if (!lm) { hand.lost += dt; if (hand.lost > .35) { hand.seen = false; hand.lm = null; } return; }
+  hand.lost = 0; hand.lm = lm.map(toScreen);
+  const [x, y] = hand.lm[8];
+  if (!hand.seen) { hand.sx = x; hand.sy = y; }
+  const px = hand.sx, py = hand.sy;
+  hand.sx += (x - hand.sx) * .55; hand.sy += (y - hand.sy) * .55;
+  const d = Math.max(dt, 1 / 60); hand.vx = hand.vx * .5 + (hand.sx - px) / d * .5; hand.vy = hand.vy * .5 + (hand.sy - py) / d * .5;
+  hand.seen = true;
+  const ratio = dist(lm[4], lm[8]) / Math.max(1e-3, dist(lm[0], lm[9]));
+  hand.pinch = hand.pinch ? ratio < .5 : ratio < .32;
+}
+
+// ---------------- mouse / touch fallback ----------------
+const mouse = {x: 0, y: 0, down: false, active: false, vx: 0, vy: 0, lt: 0};
+cv.addEventListener("pointerdown", e => { mouse.active = true; mouse.down = true; mouse.x = e.clientX; mouse.y = e.clientY; mouse.vx = mouse.vy = 0; mouse.lt = performance.now(); });
+addEventListener("pointermove", e => { const n = performance.now(), d = Math.max(8, n - mouse.lt) / 1000; mouse.vx = mouse.vx * .4 + (e.clientX - mouse.x) / d * .6; mouse.vy = mouse.vy * .4 + (e.clientY - mouse.y) / d * .6; mouse.x = e.clientX; mouse.y = e.clientY; mouse.lt = n; if (!useHand) mouse.active = true; });
+addEventListener("pointerup", () => { mouse.down = false; });
+
+// ---------------- game state ----------------
+let state = "menu", qs = [], qi = 0, wrong = 0, tStart = 0, elapsed = 0, held = null, heldBy = null, fbT = 0, lockT = 0, pName = "", confetti = [], portalSpin = 0, shake = 0, noHandT = 0;
+function pickQuestions() {
+  const sh = a => a.map(v => [Math.random(), v]).sort((p, q) => p[0] - q[0]).map(p => p[1]);
+  const good = sh(FOODS.filter(f => f.h)), bad = sh(FOODS.filter(f => !f.h));
+  const nGood = Math.random() < .5 ? 2 : 3;
+  return sh([...good.slice(0, nGood), ...bad.slice(0, 5 - nGood)]);
+}
+function newBubbles() {
+  const flip = Math.random() < .5 ? 1 : -1;
+  bubbles = [{ans: 1, side: -flip, col: ["#4ade80", "#16a34a"]}, {ans: 0, side: flip, col: ["#fb7185", "#e11d48"]}]
+    .map(b => Object.assign(b, {x: 0, y: 0, vx: 0, vy: 0, dwell: 0, free: false, ph: Math.random() * 6}));
+  layout(); bubbles.forEach(b => { b.x = b.hx; b.y = b.hy + 200; });
+}
+function showQuestion() {
+  const f = qs[qi], L = t();
+  $("qNo").textContent = L.qno(qi + 1); $("qAsk").textContent = L.ask; $("qFood").textContent = `${f.e} ${f[lang][0]}`;
+  $("dots").innerHTML = qs.map((_, i) => `<i class="${i < qi ? "done" : i === qi ? "now" : ""}"></i>`).join("");
+  $("wrong").textContent = wrong; newBubbles(); held = null;
+}
+function show(id, on) { $(id).classList.toggle("show", on); }
+function hudVisible(on) { ["qcard", "left", "right", "hint", "tools"].forEach(id => $(id).hidden = !on); }
+async function begin(withCam) {
+  pName = ($("name").value || "").trim().slice(0, 16) || t().player;
+  try { localStorage.setItem("gelembungNama", pName); } catch (e) {}
+  if (withCam && !useHand) {
+    $("startBtn").disabled = true;
+    try { await startCamera(); } catch (e) { console.warn(e); $("loadMsg").textContent = t().camFail; await new Promise(r => setTimeout(r, 1400)); }
+    $("startBtn").disabled = false;
+  }
+  show("startOv", false); show("endOv", false);
+  qs = pickQuestions(); qi = 0; wrong = 0; elapsed = 0; confetti = [];
+  hudVisible(true); showQuestion(); renderRecs(); $("time").textContent = "0.0s";
+  try { KM.setZone(0); KM.start(); } catch (e) {}
+  state = "count"; countdown();
+}
+function countdown() {
+  show("countOv", true); $("countTxt").textContent = useHand ? t().hintHand : t().hintMouse;
+  let n = 3; const step = () => {
+    if (n === 0) { $("countNum").textContent = t().go; sfx.go(); setTimeout(() => { show("countOv", false); state = "play"; tStart = performance.now(); }, 600); return; }
+    $("countNum").textContent = n; $("countNum").style.animation = "none"; void $("countNum").offsetWidth; $("countNum").style.animation = ""; sfx.tick(); n--; setTimeout(step, 800);
+  }; step();
+}
+function feedback(ok, f) {
+  const el = $("fb"), L = t();
+  el.className = "hud show " + (ok ? "ok" : "no");
+  el.querySelector("b").textContent = ok ? L.ok : L.bad;
+  el.querySelector("p").textContent = ok ? `${f.e} ${f[lang][0]}: ${f.h ? L.yes : L.no}. ${f[lang][1]}` : `${f.e} ${f[lang][0]}… ${lang === "en" ? "think again!" : "fikir sekali lagi!"}`;
+  fbT = ok ? 2.0 : 1.3;
+}
+function answer(b) {
+  const f = qs[qi], ok = (b.ans === 1) === !!f.h;
+  held = null; heldBy = null;
+  if (ok) {
+    sfx.ok(); burst(portal.x, portal.y, 90); feedback(true, f); state = "fb"; lockT = 1.6;
+    b.gone = true;
+  } else {
+    sfx.bad(); wrong++; $("wrong").textContent = wrong; feedback(false, f); shake = .5;
+    b.free = true; b.cool = 1.0; b.vx = (b.side) * 1100; b.vy = 250; b.dwell = 0;
+  }
+}
+function next() {
+  qi++;
+  if (qi >= qs.length) return finish();
+  showQuestion(); state = "play";
+}
+function finish() {
+  state = "end"; elapsed = (performance.now() - tStart) / 1000; hudVisible(false); $("right").hidden = false;
+  try { KM.fanfare(); setTimeout(() => KM.stop(), 2500); } catch (e) {}
+  const prev = getRecs(), isBest = !prev.length || elapsed < prev[0].s;
+  addRec(pName, elapsed, wrong); renderRecs();
+  const L = t();
+  $("eTitle").textContent = `${L.end}, ${pName.toUpperCase()}!`;
+  $("eTime").textContent = fmt(elapsed); $("eWrong").textContent = wrong;
+  $("eStars").textContent = "⭐".repeat(wrong === 0 ? 3 : wrong <= 2 ? 2 : 1);
+  $("eMsg").textContent = isBest ? L.newRec : L.fast(fmt(elapsed));
+  burst(W / 2, H / 2, 200); show("endOv", true);
+}
+function toMenu() { state = "menu"; try { KM.stop(); } catch (e) {} hudVisible(false); show("endOv", false); show("countOv", false); show("startOv", true); bubbles = []; applyLang(); }
+$("startBtn").onclick = () => begin(true);
+$("mouseBtn").onclick = () => begin(false);
+$("againBtn").onclick = () => begin(useHand);
+$("menuBtn").onclick = toMenu; $("homeBtn").onclick = toMenu;
+const musicLabel = () => { try { $("musicBtn").textContent = KM.isEnabled() ? "🎵" : "🔕"; } catch (e) {} };
+$("musicBtn").onclick = () => { try { KM.setEnabled(!KM.isEnabled()); } catch (e) {} musicLabel(); };
+$("name").addEventListener("keydown", e => { if (e.key === "Enter") begin(true); });
+
+// ---------------- effects ----------------
+const COLS = ["#ff4f98", "#ffd23f", "#22c55e", "#3fa9ff", "#8b5cf6", "#ff8a3d"];
+function burst(x, y, n) { for (let i = 0; i < n; i++) { const a = Math.random() * 6.283, s = 200 + Math.random() * 650; confetti.push({x, y, vx: Math.cos(a) * s, vy: Math.sin(a) * s - 200, c: COLS[i % 6], r: 4 + Math.random() * 6, life: 1.2 + Math.random() * .8, rot: Math.random() * 6}); } }
+
+// ---------------- update ----------------
+function pointer() {
+  if (useHand) return hand.seen ? {x: hand.sx, y: hand.sy, pinch: hand.pinch, vx: hand.vx, vy: hand.vy, on: true} : {on: false};
+  return mouse.active ? {x: mouse.x, y: mouse.y, pinch: mouse.down, vx: mouse.vx, vy: mouse.vy, on: true} : {on: false};
+}
+let prevPinch = false;
+function update(dt) {
+  trackHand(dt);
+  portalSpin += dt * 1.6; if (shake > 0) shake -= dt;
+  if (fbT > 0) { fbT -= dt; if (fbT <= 0) $("fb").classList.remove("show"); }
+  confetti = confetti.filter(p => (p.life -= dt) > 0); confetti.forEach(p => { p.vy += 900 * dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vx *= .99; p.rot += dt * 6; });
+  if (state === "play" || state === "fb" || state === "count") { elapsed = state === "count" ? 0 : (performance.now() - tStart) / 1000; $("time").textContent = fmt(elapsed); }
+  if (state === "fb") { lockT -= dt; if (lockT <= 0) next(); }
+  const P = pointer();
+  if (useHand && state === "play") { noHandT = P.on ? 0 : noHandT + dt; $("hint").textContent = noHandT > 1.2 ? t().hintNoHand : t().hintHand; }
+  else if (state === "play") $("hint").textContent = t().hintMouse;
+  const pinchDown = P.on && P.pinch && !prevPinch; prevPinch = P.on && P.pinch;
+  for (const b of bubbles) {
+    if (b.gone) continue;
+    if (b.cool > 0) b.cool -= dt;
+    if (b === held) {
+      if (!P.on) { b.lostT = (b.lostT || 0) + dt; if (b.lostT > .8) { held = null; b.free = true; } }
+      else {
+        b.lostT = 0; b.x += (P.x - b.x) * Math.min(1, dt * 18); b.y += (P.y - b.y) * Math.min(1, dt * 18);
+        if (heldBy === "pinch" && !P.pinch) { held = null; b.free = true; b.vx = P.vx * .9; b.vy = P.vy * .9; }  // throw
+      }
+    } else if (b.free) {
+      b.x += b.vx * dt; b.y += b.vy * dt; b.vx *= Math.pow(.25, dt); b.vy *= Math.pow(.25, dt);
+      if (b.x < b.r || b.x > W - b.r) { b.vx *= -.7; b.x = Math.max(b.r, Math.min(W - b.r, b.x)); }
+      if (b.y < b.r || b.y > H - b.r) { b.vy *= -.7; b.y = Math.max(b.r, Math.min(H - b.r, b.y)); }
+      if (Math.hypot(b.vx, b.vy) < 60) b.free = false;
+    } else {
+      const ty = b.hy + Math.sin(performance.now() / 600 + b.ph) * 10;
+      b.x += (b.hx - b.x) * Math.min(1, dt * 5); b.y += (ty - b.y) * Math.min(1, dt * 5);
+    }
+    if (state === "play" && !held && P.on && !(b.cool > 0)) {
+      const over = Math.hypot(P.x - b.x, P.y - b.y) < b.r * 1.05;
+      if (over && pinchDown) { held = b; heldBy = "pinch"; b.free = false; sfx.grab(); }
+      else if (over && (useHand || mouse.down)) { b.dwell += dt; if (b.dwell > (useHand ? .45 : 0)) { held = b; heldBy = useHand ? "dwell" : "pinch"; b.free = false; sfx.grab(); } }
+      else b.dwell = Math.max(0, b.dwell - dt * 2);
+    }
+    if (state === "play" && !(b.cool > 0) && (b === held || b.free) && Math.hypot(b.x - portal.x, b.y - portal.y) < portal.r * .85) answer(b);
+  }
+}
+
+// ---------------- draw ----------------
+function drawPortal() {
+  const {x, y, r} = portal, sx = shake > 0 ? Math.sin(shake * 60) * 10 * shake : 0;
+  ctx.save(); ctx.translate(x + sx, y);
+  const g = ctx.createRadialGradient(0, 0, r * .2, 0, 0, r * 1.5); g.addColorStop(0, "#ffffff55"); g.addColorStop(1, "#ffffff00");
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(0, 0, r * 1.5, 0, 7); ctx.fill();
+  ctx.rotate(portalSpin);
+  for (let i = 0; i < 36; i++) { ctx.strokeStyle = `hsl(${i * 10},95%,60%)`; ctx.lineWidth = r * .16; ctx.beginPath(); ctx.arc(0, 0, r * .9, i / 36 * 6.283, (i + 1.1) / 36 * 6.283); ctx.stroke(); }
+  ctx.rotate(-portalSpin * 2);
+  const g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, r * .82); g2.addColorStop(0, "#fffbe0"); g2.addColorStop(.6, "#c4b5fd"); g2.addColorStop(1, "#6d28d9");
+  ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, r * .82, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#ffffff66"; ctx.lineWidth = 3; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(0, 0, r * (.3 + k * .17), k, k + 4); ctx.stroke(); }
+  ctx.restore();
+  if (qs[qi] && state !== "menu" && state !== "end") {
+    ctx.font = `${r * .95}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.fillText(qs[qi].e, x + sx, y + r * .05 + Math.sin(performance.now() / 500) * 4);
+  }
+}
+function drawBubble(b) {
+  const L = t(), {x, y, r} = b;
+  ctx.save();
+  ctx.shadowColor = b.col[1]; ctx.shadowBlur = b === held ? 40 : 20;
+  const g = ctx.createRadialGradient(x - r * .35, y - r * .4, r * .1, x, y, r); g.addColorStop(0, "#ffffff"); g.addColorStop(.25, b.col[0]); g.addColorStop(1, b.col[1]);
+  ctx.fillStyle = g; ctx.beginPath(); ctx.arc(x, y, r, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  ctx.lineWidth = 5; ctx.strokeStyle = "#ffffffcc"; ctx.stroke();
+  ctx.fillStyle = "#ffffff88"; ctx.beginPath(); ctx.ellipse(x - r * .35, y - r * .45, r * .25, r * .14, -.6, 0, 7); ctx.fill();
+  ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  ctx.font = `${r * .5}px "Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif`; ctx.fillText(b.ans ? "👍" : "👎", x, y - r * .28);
+  const txt = b.ans ? L.yes : L.no; let fs = r * .3; ctx.font = `700 ${fs}px Fredoka, system-ui`;
+  while (ctx.measureText(txt).width > r * 1.7 && fs > 10) { fs -= 1; ctx.font = `700 ${fs}px Fredoka, system-ui`; }
+  ctx.lineWidth = 5; ctx.strokeStyle = "#0005"; ctx.strokeText(txt, x, y + r * .3); ctx.fillText(txt, x, y + r * .3);
+  if (b.dwell > 0 && b !== held && useHand) { ctx.strokeStyle = "#ffd23f"; ctx.lineWidth = 8; ctx.beginPath(); ctx.arc(x, y, r + 10, -1.57, -1.57 + 6.283 * Math.min(1, b.dwell / .45)); ctx.stroke(); }
+  ctx.restore();
+}
+const BONES = [[0,1],[1,2],[2,3],[3,4],[0,5],[5,6],[6,7],[7,8],[5,9],[9,10],[10,11],[11,12],[9,13],[13,14],[14,15],[15,16],[13,17],[17,18],[18,19],[19,20],[0,17]];
+function drawHand() {
+  if (useHand && hand.seen && hand.lm) {
+    ctx.save(); ctx.strokeStyle = "#ffffffaa"; ctx.lineWidth = 4; ctx.lineCap = "round";
+    BONES.forEach(([a, b]) => { ctx.beginPath(); ctx.moveTo(...hand.lm[a]); ctx.lineTo(...hand.lm[b]); ctx.stroke(); });
+    ctx.fillStyle = "#ffd23f"; hand.lm.forEach(p => { ctx.beginPath(); ctx.arc(p[0], p[1], 4, 0, 7); ctx.fill(); }); ctx.restore();
+  }
+  const P = pointer(); if (!P.on || state === "menu") return;
+  ctx.save(); ctx.strokeStyle = P.pinch ? "#22c55e" : "#fff"; ctx.lineWidth = 5; ctx.shadowColor = "#000"; ctx.shadowBlur = 8;
+  ctx.beginPath(); ctx.arc(P.x, P.y, P.pinch ? 14 : 20, 0, 7); ctx.stroke(); ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(P.x, P.y, 6, 0, 7); ctx.fill(); ctx.restore();
+}
+function draw() {
+  ctx.clearRect(0, 0, W, H);
+  if (state !== "menu") { drawPortal(); bubbles.forEach(b => { if (!b.gone && b !== held) drawBubble(b); }); if (held) drawBubble(held); }
+  confetti.forEach(p => { ctx.save(); ctx.translate(p.x, p.y); ctx.rotate(p.rot); ctx.globalAlpha = Math.min(1, p.life * 2); ctx.fillStyle = p.c; ctx.fillRect(-p.r, -p.r / 2, p.r * 2, p.r); ctx.restore(); });
+  drawHand();
+}
+let last = performance.now();
+function loop(n) { const dt = Math.min(.05, (n - last) / 1000); last = n; update(dt); draw(); requestAnimationFrame(loop); }
+
+try { $("name").value = localStorage.getItem("gelembungNama") || ""; } catch (e) {}
+resize(); applyLang(); musicLabel(); requestAnimationFrame(loop);
+window.__game = { get state() { return state; }, get qi() { return qi; }, get wrong() { return wrong; }, hand, bubbles: () => bubbles, portal, get useHand() { return useHand; } };
+</script>
+</body>
+</html>

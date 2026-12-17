@@ -18,6 +18,14 @@ const PERMAINAN = [
     gambar: "assets/img/game_lari3d.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Lari Sihat 3D", pautan: GAME_HOST + "3d.html" },
              { label: "🇬🇧 Play (English)", tajuk: "Healthy Run 3D", pautan: GAME_HOST + "3d-en.html" } ] },
+  { tajuk: "Lari Sihat: Misi Tenaga", penerangan: "Versi 2D: jawab soalan untuk dapat tenaga ⚡, lompat halangan dan pokok, lalui 5 zon sampai TAMAT!",
+    gambar: "assets/img/game_lari.jpg",
+    versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Lari Sihat: Misi Tenaga", pautan: GAME_HOST + "index.html" },
+             { label: "🇬🇧 Play (English)", tajuk: "Healthy Run: Energy Mission", pautan: GAME_HOST + "index-en.html" } ] },
+  { tajuk: "Panjat ke Angkasa Sihat", penerangan: "Lompat dari pokok gergasi, ke awan hingga ke angkasa. Jawab soalan kesihatan setiap 10 saat!",
+    gambar: "assets/img/game_panjat.jpg",
+    versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Panjat ke Angkasa Sihat", pautan: GAME_HOST + "panjat.html" },
+             { label: "🇬🇧 Play (English)", tajuk: "Climb to Healthy Space", pautan: GAME_HOST + "panjat-en.html" } ] },
 ];
 
 const SIMULASI = [
@@ -42,21 +50,24 @@ const SIMULASI = [
     document.body.classList.remove("intro-open");
     setTimeout(() => intro.remove(), 700);
   }
-  // main terus dengan bunyi. Jika pelayar menyekat bunyi automatik (biasa di telefon),
-  // video dimainkan dahulu, dan bunyi dihidupkan sebaik sahaja pengguna menyentuh skrin.
-  v.muted = false;
-  v.volume = 1;
-  v.play().catch(() => {
-    v.muted = true;
-    v.play().catch(() => {});
-    const unmute = e => {
+  // main terus dengan bunyi. Jika pelayar menyekat bunyi automatik (telefon), video tidak dimainkan
+  // tanpa bunyi: satu sentuhan pada skrin memulakannya dari awal, terus dengan bunyi.
+  const tap = document.getElementById("intro-tap");
+  function playWithSound() {
+    v.muted = false; v.volume = 1; v.currentTime = 0;
+    return v.play();
+  }
+  playWithSound().catch(() => {
+    v.pause(); v.currentTime = 0;
+    tap.hidden = false;
+    const go = e => {
       if (e.target && e.target.id === "intro-skip") return;
-      v.muted = false;
-      if (v.currentTime < 4) v.currentTime = 0;
-      v.play().catch(() => {});
-      ["pointerdown", "touchstart", "keydown"].forEach(ev => document.removeEventListener(ev, unmute, true));
+      e.preventDefault();
+      tap.hidden = true;
+      playWithSound().catch(close);
+      intro.removeEventListener("click", go);
     };
-    ["pointerdown", "touchstart", "keydown"].forEach(ev => document.addEventListener(ev, unmute, true));
+    intro.addEventListener("click", go);
   });
   document.getElementById("intro-skip").addEventListener("click", close);
   document.addEventListener("keydown", e => { if (e.key === "Escape") close(); });

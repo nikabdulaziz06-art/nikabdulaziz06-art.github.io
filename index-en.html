@@ -1,0 +1,814 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#14423a">
+<meta name="description" content="Healthy Run: an SDG 3 educational game. Run, jump and answer healthy-eating quizzes to get energy.">
+<title>Healthy Run: Energy Mission</title>
+<style>
+:root{
+  --ink:#2d2a5a;--muted:#6b679a;--card:#ffffff;
+  --pink:#ff5fa2;--blue:#3fa9ff;--yellow:#ffd23f;--green:#3ddc84;--purple:#9b6bff;--orange:#ff8a3d;
+  --good:#16a34a;--bad:#e5484d;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{
+  font-family:"Fredoka","Baloo 2",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;color:var(--ink);min-height:100vh;min-height:100dvh;
+  background:
+    radial-gradient(circle at 8% 12%,#ffe36e 0 28px,transparent 29px),
+    radial-gradient(circle at 92% 18%,#ff9ccc 0 22px,transparent 23px),
+    radial-gradient(circle at 85% 88%,#8fe3ff 0 30px,transparent 31px),
+    radial-gradient(circle at 6% 80%,#b9f5a0 0 26px,transparent 27px),
+    linear-gradient(160deg,#c9f1ff 0%,#fff0fa 50%,#fff6cc 100%);
+  background-attachment:fixed;
+}
+.wrap{max-width:1000px;margin:auto;padding:14px 12px 28px}
+header{display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;margin-bottom:10px}
+.brand{font-weight:700;font-size:clamp(28px,6vw,44px);letter-spacing:1px;line-height:1;text-shadow:0 3px 0 #ffffffcc}
+.brand i{font-style:normal;display:inline-block;animation:bob 2.4s ease-in-out infinite}
+.brand i:nth-child(6n+1){color:var(--pink)}.brand i:nth-child(6n+2){color:var(--orange)}.brand i:nth-child(6n+3){color:#f2b300}
+.brand i:nth-child(6n+4){color:var(--green)}.brand i:nth-child(6n+5){color:var(--blue)}.brand i:nth-child(6n){color:var(--purple)}
+.brand i:nth-child(2n){animation-delay:.3s}.brand i:nth-child(3n){animation-delay:.6s}
+@keyframes bob{0%,100%{transform:translateY(0)}50%{transform:translateY(-4px)}}
+.tag{background:#fff;border:3px solid #ffd0e6;color:#d63384;border-radius:99px;padding:6px 14px;font-weight:700;font-size:13px}
+.hud{display:grid;grid-template-columns:1.4fr 1fr 1fr 1.4fr;gap:8px;margin-bottom:10px}
+.stat{border-radius:18px;padding:8px 12px;min-width:0;border:3px solid #fff;box-shadow:0 5px 0 #0000001a}
+.stat:nth-child(1){background:#fff4b8}.stat:nth-child(2){background:#ffd9e8}.stat:nth-child(3){background:#d6f0ff}.stat:nth-child(4){background:#e6dcff}
+.stat small{display:block;color:var(--ink);opacity:.75;font-weight:700;font-size:12px;text-transform:uppercase;letter-spacing:.5px}
+.stat strong{font-size:22px;white-space:nowrap}
+.bar{height:14px;background:#ffffff;border-radius:99px;overflow:hidden;margin-top:4px;border:2px solid #ffffff}
+.bar i{display:block;height:100%;width:60%;border-radius:99px;background:linear-gradient(90deg,#3ddc84,#a6f04a,#ffd23f);transition:width .15s}
+.bar.low i{background:linear-gradient(90deg,#ff5f6d,#ffb347);animation:blink .6s infinite}
+@keyframes blink{50%{opacity:.5}}
+.zones{display:flex;gap:4px;margin-top:6px}
+.zones b{flex:1;height:10px;border-radius:5px;background:#ffffff}
+.zones b.done{background:var(--green)}.zones b.now{background:var(--pink);animation:blink 1s infinite}
+.stage{position:relative;overflow:hidden;border-radius:24px;border:5px solid #fff;box-shadow:0 8px 0 #ff9ccc66,0 14px 30px #3fa9ff33;background:#bdeed5;touch-action:none;user-select:none;-webkit-user-select:none}
+canvas{display:block;width:100%;height:auto}
+.overlay{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:12px;background:#5b3fa8a8;overflow:auto}
+.overlay.show{display:flex}
+.dialog{width:min(580px,100%);max-height:100%;overflow:auto;background:var(--card);border-radius:28px;padding:20px;text-align:center;border:6px solid #ffe36e;box-shadow:0 10px 0 #f2b300,0 20px 50px #2d2a5a55;animation:pop .35s cubic-bezier(.2,1.6,.4,1)}
+@keyframes pop{from{transform:scale(.7);opacity:0}to{transform:scale(1);opacity:1}}
+.dialog h1{margin:4px 0 6px;font-size:clamp(26px,5.4vw,36px);line-height:1.1;color:var(--pink)}
+.dialog h2{margin:4px 0 10px;font-size:clamp(19px,4vw,25px);line-height:1.3}
+.dialog p{line-height:1.5;color:var(--muted);margin:8px 0;font-size:16px}
+.big{font-size:52px;line-height:1}
+.how{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:12px 0;text-align:left}
+.how div{border-radius:16px;padding:9px;font-size:14px;line-height:1.3}
+.how div:nth-child(1){background:#d6f0ff}.how div:nth-child(2){background:#fff4b8}.how div:nth-child(3){background:#ffd9e8}
+.how b{display:block;font-size:24px}
+button{font:inherit;border:0;border-radius:18px;background:var(--blue);color:#fff;font-weight:700;padding:12px 18px;font-size:17px;cursor:pointer;box-shadow:0 5px 0 #1f7fd1;transition:transform .08s}
+button:active{transform:translateY(4px);box-shadow:0 1px 0 #1f7fd1}
+button.soft{background:#fff;color:var(--ink);box-shadow:0 5px 0 #d9d2ff;border:3px solid #e6dcff}
+button.sun{background:linear-gradient(180deg,#ffe36e,#ffc21a);color:#6b3b00;box-shadow:0 5px 0 #e09a00;font-size:19px}
+#startBtn{padding:14px 28px;animation:pulse 1.4s ease-in-out infinite}
+@keyframes pulse{50%{transform:scale(1.06)}}
+.answers{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.answers button{color:#fff;text-align:left;font-weight:700;font-size:16.5px;line-height:1.25;padding:13px 14px;text-shadow:0 1px 0 #0003}
+.answers button:nth-child(1){background:#ff5f8f;box-shadow:0 5px 0 #d13a6a}
+.answers button:nth-child(2){background:#3fa9ff;box-shadow:0 5px 0 #1f7fd1}
+.answers button:nth-child(3){background:#ffb020;box-shadow:0 5px 0 #d98a00}
+.answers button:nth-child(4){background:#2fc879;box-shadow:0 5px 0 #179a57}
+.answers button:disabled{opacity:.35;cursor:default}
+.answers button.ok{opacity:1;outline:5px solid #16a34a;outline-offset:2px;transform:scale(1.03)}
+.answers button.ok::after{content:" ✔"}
+.answers button.no{opacity:1;outline:5px solid #e5484d;outline-offset:2px}
+.answers button.no::after{content:" ✖"}
+.qmeta{display:flex;justify-content:center;gap:6px;flex-wrap:wrap}
+.chip{display:inline-block;background:#e6dcff;color:#5b3fa8;border-radius:99px;padding:5px 12px;font-size:13px;font-weight:700}
+.chip+.chip{background:#fff4b8;color:#8a5a00}
+.feedback{font-weight:700;margin-top:12px;line-height:1.45;font-size:16px;border-radius:14px}
+.feedback:empty{display:none}
+.feedback.ok{color:#0f7a3a;background:#dcfce7;padding:10px}.feedback.bad{color:#b4232a;background:#ffe4e6;padding:10px}
+.row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:12px}
+.controls{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap;margin-top:12px}
+.controls .actions{display:flex;gap:8px;flex:1;justify-content:flex-end}
+.hint{font-size:14px;color:var(--muted);line-height:1.4;flex:1 1 260px;background:#ffffffb0;border-radius:14px;padding:8px 12px}
+#jumpBtn{min-width:140px;font-size:21px;padding:15px 20px;background:linear-gradient(180deg,#ff7eb6,#ff4f98);color:#fff;box-shadow:0 6px 0 #c92f72}
+#quizBtn{background:linear-gradient(180deg,#b79bff,#8b5cf6);color:#fff;box-shadow:0 5px 0 #6a3fd6;border:0}
+.summary{text-align:left;background:#f3eeff;border-radius:16px;padding:10px 14px;margin-top:10px;font-size:15px;line-height:1.6}
+.summary div{display:flex;justify-content:space-between;gap:8px}
+.avatars{display:grid;grid-template-columns:repeat(3,1fr);gap:10px;margin:12px 0}
+.av{border:4px solid #fff;border-radius:20px;padding:6px 4px 10px;cursor:pointer;color:var(--ink);font-weight:700;box-shadow:0 5px 0 #0000001a}
+.av[data-a="0"]{background:#ffe3ef}.av[data-a="1"]{background:#ffeccc}.av[data-a="2"]{background:#e3f4ff}
+.av:active{transform:translateY(3px)}
+.av canvas{width:100%;max-width:120px;height:auto;margin:auto}
+.av.sel{border-color:#ffc21a;box-shadow:0 0 0 5px #ffe36e,0 5px 0 #e09a00;transform:translateY(-3px)}
+.av span{display:block;font-size:18px}.av small{display:block;font-weight:600;color:var(--muted);font-size:12.5px}
+footer{text-align:center;color:var(--muted);font-size:13px;margin-top:16px;line-height:1.5}
+#fx{position:fixed;inset:0;width:100vw;height:100vh;pointer-events:none;z-index:40}
+@media(max-width:640px){
+  .hud{grid-template-columns:1fr 1fr}
+  .answers{grid-template-columns:1fr}
+  .how{grid-template-columns:1fr}
+  .avatars{gap:6px}
+  .dialog{padding:15px;border-width:5px}
+  .controls .actions{width:100%}
+  .controls .actions button{flex:1}
+}
+</style>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+<div class="wrap">
+<header>
+  <div class="brand" aria-label="Healthy Run!"><i>H</i><i>E</i><i>A</i><i>L</i><i>T</i><i>H</i><i>Y</i>&nbsp;<i>R</i><i>U</i><i>N</i><i>!</i> 🌈</div>
+  <div class="tag">💖 SDG 3 · Good Health &amp; Well-being</div>
+</header>
+
+<div class="hud">
+  <div class="stat"><small>Energy ⚡ <span id="energyText">60</span>%</small><div class="bar" id="energyBar"><i id="energyFill"></i></div></div>
+  <div class="stat"><small>Lives</small><strong id="lives">❤️❤️❤️</strong></div>
+  <div class="stat"><small>Score</small><strong id="score">0</strong></div>
+  <div class="stat"><small id="zoneName">Zone 1</small><div class="zones" id="zones"><b></b><b></b><b></b><b></b><b></b></div></div>
+</div>
+
+<canvas id="fx"></canvas>
+<div class="stage" id="stage">
+  <canvas id="game" width="960" height="460" aria-label="Healthy Run game"></canvas>
+
+  <div class="overlay show" id="startOv">
+    <div class="dialog">
+      <h1>Healthy Run: Energy Mission</h1>
+      <p style="margin:4px 0">Choose your cute avatar:</p>
+      <div class="avatars" id="avatars">
+        <button class="av" data-a="0"><canvas width="160" height="150"></canvas><span>Bunny</span><small>The High Jumper</small></button>
+        <button class="av" data-a="1"><canvas width="160" height="150"></canvas><span>Kitty</span><small>The Quick One</small></button>
+        <button class="av" data-a="2"><canvas width="160" height="150"></canvas><span>Panda</span><small>The Cute One</small></button>
+      </div>
+      <p>To move, your avatar needs <b>energy ⚡</b>, and energy only comes from <b>answering questions</b> about healthy eating &amp; an active lifestyle. Run through <b>5 zones</b> to the FINISH line!</p>
+      <div class="how">
+        <div><b>⬆️</b>Jump: SPACE / ↑, tap the screen or the JUMP button</div>
+        <div><b>⏫</b>Press <strong>twice</strong> to jump higher over trees</div>
+        <div><b>🧱🌳</b>Avoid dirt walls &amp; trees. Crash = lose a life</div>
+      </div>
+      <div class="row" style="margin-top:4px"><button class="sun" id="startBtn">START PLAYING ▶</button><a href="index.html" style="text-decoration:none"><button type="button" class="soft">🇲🇾 Bahasa Melayu</button></a></div>
+      <p style="font-size:12px;margin-bottom:0" id="bestText"></p>
+    </div>
+  </div>
+
+  <div class="overlay" id="quizOv">
+    <div class="dialog">
+      <div class="qmeta"><span class="chip" id="qZone">Zone</span><span class="chip" id="qWhy">⚡ Energy Challenge</span></div>
+      <h2 id="qText">Question</h2>
+      <div class="answers" id="answers"></div>
+      <div class="feedback" id="feedback"></div>
+      <div class="row" id="quizNext" style="display:none"><button id="nextBtn">CONTINUE ▶</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="pauseOv">
+    <div class="dialog">
+      <div class="big">⏸️</div>
+      <h1>Short break</h1>
+      <div class="row"><button class="sun" id="resumeBtn">CONTINUE ▶</button><button class="soft" id="restartBtn">RESTART ↻</button></div>
+    </div>
+  </div>
+
+  <div class="overlay" id="endOv">
+    <div class="dialog">
+      <div class="big" id="endEmoji">🏆</div>
+      <h1 id="endTitle">Well done!</h1>
+      <p id="endText"></p>
+      <div class="summary" id="summary"></div>
+      <div class="row"><button class="sun" id="againBtn">PLAY AGAIN ↻</button><button class="soft" id="avatarBtn">CHANGE AVATAR 🐰</button></div>
+    </div>
+  </div>
+</div>
+
+<div class="controls">
+  <div class="hint"><b>Tip:</b> Energy drops while running and jumping. Correct answer = <b>+40 ⚡</b>. Press JUMP <b>twice</b> for a high jump. Press QUIZ any time to get more energy.</div>
+  <div class="actions">
+    <button class="soft" id="musicBtn" aria-label="Music">🎵</button>
+    <button class="soft" id="soundBtn" aria-label="Sound">🔊</button>
+    <button class="soft" id="pauseBtn" aria-label="Pause">⏸️</button>
+    <button class="soft" id="quizBtn">QUIZ +⚡</button>
+    <button class="sun" id="jumpBtn">JUMP ⬆</button>
+  </div>
+</div>
+
+<footer>SDG 3 educational game · ESD topic: Healthy eating and an active lifestyle<br>Zones: Food Sorting · Healthy Eating Habits · Healthy Food Simulator · Calm Mind · Healthy Daily Routine</footer>
+</div>
+
+<script src="lib/music.js"></script>
+<script>
+(() => {
+"use strict";
+const $ = id => document.getElementById(id);
+const canvas = $("game"), ctx = canvas.getContext("2d");
+const W = 960, H = 460, GROUND = 380;
+
+// ---------------- zones & questions ----------------
+const ZONES = [
+  {name:"Food Sorting", icon:"🧺", sky:["#5cc8ff","#d9f4ff"], hill:"#7be07b", hill2:"#4cc96a", tree:"#2fbf71"},
+  {name:"Healthy Eating Habits", icon:"🍽️", sky:["#ff9ed2","#fff0f8"], hill:"#9ce67a", hill2:"#62d27a", tree:"#3cc47c"},
+  {name:"Healthy Food Simulator", icon:"🥗", sky:["#ffd23f","#fffbe0"], hill:"#a8e86a", hill2:"#6fd46b", tree:"#33b86b"},
+  {name:"Calm Mind", icon:"🧘", sky:["#b49bff","#f3edff"], hill:"#86e3b5", hill2:"#4fcf9a", tree:"#36b98a"},
+  {name:"Healthy Daily Routine", icon:"📅", sky:["#ff9f6b","#fff1e3"], hill:"#9be37c", hill2:"#5fcf73", tree:"#2fb86c"},
+];
+// c = index of the correct answer (answers are shuffled on screen)
+const Q = [
+ [ // 1. Food sorting
+  {q:"🍚 Rice, bread and noodles belong to which food group?",a:["Grains & tubers","Protein","Fats & sugar","Milk"],c:0,e:"Rice, bread, noodles and tubers are grains: the body's main source of energy."},
+  {q:"🐟 Fish, chicken, eggs and beans are sources of…",a:["Protein","Sugar","Fat only","Fibre only"],c:0,e:"Protein builds and repairs muscles and body tissue."},
+  {q:"🥛 Milk, cheese and yogurt are rich in…",a:["Calcium for bones & teeth","Only sugar","Caffeine","Salt"],c:0,e:"Dairy products provide calcium for strong bones and teeth."},
+  {q:"🍩🍟 Where are sugary, fatty and salty foods in the Food Pyramid?",a:["At the top: eat only a little","At the bottom: eat the most","In the middle: eat every hour","Not in the pyramid"],c:0,e:"Fat, sugar and salt are at the top of the pyramid, so have only small amounts."},
+  {q:"🥕🍌 Vegetables and fruits give us…",a:["Vitamins, minerals & fibre","Saturated fat","Added sugar","Caffeine"],c:0,e:"Vegetables and fruits are rich in vitamins, minerals and fibre."},
+  {q:"Sort this food: 🥚 Which basket does an egg go in?",a:["Protein","Grains","Fats & sugar","Sweet drinks"],c:0,e:"Eggs are an easy-to-find source of protein."},
+  {q:"Sort this food: 🥔 Which basket does a potato go in?",a:["Grains & tubers","Protein","Milk","Fats & sugar"],c:0,e:"Potatoes give carbohydrates, just like rice and bread."},
+  {q:"Sort this food: 🥤 Which basket does a sugary fizzy drink go in?",a:["Limit it: high in sugar","Have it every day","Source of protein","Source of calcium"],c:0,e:"Fizzy drinks are high in sugar, so choose plain water."},
+  {q:"Which food belongs at the BOTTOM of the Food Pyramid?",a:["Grains like rice & bread","Sweet cakes","Crisps","Chocolate"],c:0,e:"Grains are at the bottom of the pyramid because they are the main source of energy."},
+  {q:"Beans like lentils and tempeh are examples of…",a:["Plant protein","Fats & sugar","Drinks","Dairy"],c:0,e:"Beans and soy products are sources of plant protein."},
+ ],
+ [ // 2. Healthy food habits
+  {q:"Why is breakfast important?",a:["It gives energy to learn & play","So you can sleep in class","It's not important at all","To drink sweet drinks"],c:0,e:"Breakfast gives you energy and helps you focus at school."},
+  {q:"What is a good habit BEFORE eating?",a:["Wash your hands with soap","Eat even with dirty hands","Play on your phone","Nothing at all"],c:0,e:"Washing your hands removes germs that can make you sick."},
+  {q:"The best drink to quench your thirst is…",a:["Plain water","Fizzy drink","Thick syrup","Energy drink"],c:0,e:"Plain water hydrates your body without added sugar."},
+  {q:"How many glasses of plain water are recommended each day?",a:["About 6–8 glasses","Only 1 glass","No need to drink","20 glasses at once"],c:0,e:"Drink about 6–8 glasses of water a day, more when you are active or it's hot."},
+  {q:"Which snack is the healthier choice?",a:["Fresh fruit","Sweets","Fried crisps","Chocolate-coated doughnut"],c:0,e:"Fresh fruit gives vitamins and fibre with natural sugar."},
+  {q:"What is a good eating habit?",a:["Eat slowly & chew well","Eat very fast","Eat while running","Skip every meal"],c:0,e:"Eating slowly helps digestion, and we know when we are full."},
+  {q:"Why should we eat less fast food?",a:["It's high in fat, salt & sugar","Too many vegetables","Too much water","Because it's very healthy"],c:0,e:"Fast food is usually high in fat, salt and sugar."},
+  {q:"When is the best time to stop eating?",a:["When you feel full","When your friend's plate is empty","Only when your tummy hurts","Never stop"],c:0,e:"Listen to your body and stop when you are full."},
+  {q:"Eating while watching a screen can cause…",a:["Overeating without noticing","A taller body","Healthier eyes","Sleeping earlier"],c:0,e:"When we're busy with a screen, it's easy to eat more than we need."},
+  {q:"Eating together with family at the table helps…",a:["Regular meals & close bonds","Eat more sugar","Skip breakfast","Sleep late"],c:0,e:"Eating together encourages regular mealtimes and family bonding."},
+ ],
+ [ // 3. Healthy food simulator (balanced plate)
+  {q:"Malaysian Healthy Plate: half (½) of the plate should be filled with…",a:["Vegetables & fruits","Rice","Fried chicken","Cakes"],c:0,e:"Quarter-quarter-half: ½ vegetables & fruits, ¼ grains, ¼ protein."},
+  {q:"On the Healthy Plate, how much is for rice/grains?",a:["A quarter (¼) of the plate","The whole plate","Half the plate","None at all"],c:0,e:"Grains fill ¼ of the plate, protein ¼, and vegetables & fruits ½."},
+  {q:"You're building lunch. Pick the most balanced meal:",a:["Rice + grilled fish + vegetables + fruit","Rice + rice + crisps","Instant noodles + fizzy drink","Cake + ice cream"],c:0,e:"A balanced meal has grains, protein, vegetables and fruit."},
+  {q:"Which cooking method is healthier?",a:["Boil, steam or bake","Deep-fry in lots of oil","Fry again and again","Add lots of sugar"],c:0,e:"Boiling, steaming and baking use less oil."},
+  {q:"Swap the sweet drink in your meal set for…",a:["Plain water","Fizzy drink","Extra-sweet pulled tea","Syrup"],c:0,e:"Plain water keeps your meal free of added sugar."},
+  {q:"A suitable portion size means…",a:["Eat enough, not too much","Add rice three times","Eat until your tummy hurts","Eat only once a day"],c:0,e:"Control portion size so the energy you eat matches what you need."},
+  {q:"The bread choice with more fibre is…",a:["Wholemeal bread","Sweet cream bread","Doughnut","Chocolate biscuit"],c:0,e:"Whole grains have more fibre and keep you full longer."},
+  {q:"Reading food labels helps us…",a:["Choose food with less sugar, salt & fat","Know the box colour","Eat more","It's no use"],c:0,e:"Nutrition labels show how much sugar, salt and fat is inside."},
+  {q:"A rainbow on your plate (many colours of vegetables & fruits) means…",a:["More kinds of vitamins & minerals","Artificial food colouring","More sugar","No difference"],c:0,e:"Different colours give different nutrients."},
+  {q:"For an afternoon snack after sports, choose…",a:["A banana + a glass of milk","Sweets + fizzy drink","Spicy crisps","No food, just coffee"],c:0,e:"Bananas and milk give energy, protein and calcium."},
+ ],
+ [ // 4. Calm mind (stop overthinking)
+  {q:"What does 'overthinking' mean?",a:["Thinking about something too much, again and again","Sleeping too long","Exercising too hard","Eating too fast"],c:0,e:"Overthinking means thinking about something over and over until you feel worried or tired."},
+  {q:"A quick way to calm down when you feel anxious:",a:["Take slow, deep breaths","Hold your breath for a long time","Get angry at others","Stay up all night"],c:0,e:"Slow, deep breathing helps the body and mind calm down."},
+  {q:"Writing your thoughts in a journal can…",a:["Clear your mind & sort out problems","Add more problems","Only waste time","Hurt your eyes"],c:0,e:"Writing helps us see our problems more clearly."},
+  {q:"When a problem feels heavy, a good step is…",a:["Talk to someone you trust","Keep it to yourself forever","Ignore everyone","Play games all night"],c:0,e:"Sharing with family, teachers or a counsellor helps lighten the load."},
+  {q:"Physical activity like walking or sports helps the mind because it…",a:["Reduces stress & improves mood","Makes us more worried","Has nothing to do with the mind","Makes it hard to sleep"],c:0,e:"Exercise releases hormones that lift your mood and reduce stress."},
+  {q:"Using your phone late at night can…",a:["Disturb sleep & add worry","Make sleep deeper","Give more energy tomorrow","Make eyes healthier"],c:0,e:"Screen light and social media content can disturb sleep."},
+  {q:"Focusing on what we CAN control means…",a:["Taking small actions we are able to do","Worrying about everything","Blaming yourself","Giving up"],c:0,e:"Focusing on actions you can take now reduces worry."},
+  {q:"Enough sleep is important for mental health because…",a:["The brain rests & emotions are more stable","It's not important at all","It makes us angry more easily","It's only for adults"],c:0,e:"Enough sleep helps the brain process emotions and memories."},
+  {q:"The 5-4-3-2-1 technique (find 5 things you see, 4 you touch…) is used to…",a:["Bring your mind back to the present","Count test marks","Exercise","Cook"],c:0,e:"This grounding technique helps the mind stop overthinking."},
+  {q:"What is a healthy attitude towards mistakes?",a:["Learn from them & try again","Think about them every night","Feel so ashamed you won't try","Blame others"],c:0,e:"Mistakes are chances to learn. Be kind to yourself."},
+ ],
+ [ // 5. Daily healthy routine (habit planner)
+  {q:"How long should young people be physically active every day?",a:["At least 60 minutes","Only 5 minutes","Once a week","No need"],c:0,e:"WHO recommends children and teenagers are active for at least 60 minutes a day."},
+  {q:"How many hours of sleep do teenagers need?",a:["About 8–10 hours","3 hours","15 hours","Any time, no fixed amount"],c:0,e:"Teenagers need about 8–10 hours of sleep every night."},
+  {q:"The best way to build a new habit is…",a:["Start small & do it consistently","Do everything at once","Do it only once","Wait for the mood to come"],c:0,e:"Habits are built through small steps repeated every day."},
+  {q:"Ticking off habits in a habit tracker helps us…",a:["See progress & stay motivated","Forget the habit","Need no effort","Sleep late"],c:0,e:"Seeing a chain of successful days motivates you to keep going."},
+  {q:"Sitting too long (like hours on gadgets) can be reduced by…",a:["Getting up & moving every 30–60 minutes","Sitting even longer","Just lying down","Eating more snacks"],c:0,e:"Short breaks to stand and move break up long periods of sitting."},
+  {q:"A night routine that helps you sleep well is…",a:["Screens off early & sleep at the same time","Drink coffee before bed","Play games until midnight","Eat a big meal right before bed"],c:0,e:"A regular bedtime and less screen time help you sleep better."},
+  {q:"An example of a SMART and healthy daily goal:",a:["Walk 20 minutes after school every day","Be healthy someday","Don't eat at all","Exercise 5 hours once"],c:0,e:"Goals that are clear, small and measurable are easier to reach."},
+  {q:"A water reminder in an app is useful to…",a:["Make sure your body gets enough water all day","Drink fizzy drinks","Drink less water","It's no use"],c:0,e:"Reminders help us remember to drink water regularly."},
+  {q:"Which activity is an example of an active lifestyle?",a:["Cycling, playing football or brisk walking","Watching TV all day","Sitting for hours","Sleeping all afternoon"],c:0,e:"Activities that move the body make the heart and muscles stronger."},
+  {q:"If you miss one day of a healthy habit, what should you do?",a:["Start again tomorrow without giving up","Stop completely","Get angry at yourself","Throw away the planner"],c:0,e:"Missing a day is normal. What matters is starting again."},
+ ],
+];
+
+// ---------------- tuning ----------------
+const ZONE_LEN = 7600;               // px of distance per zone
+const MAX_E = 100, DRAIN = 3.4, JUMP_COST = 5, QUIZ_GAIN = 40;
+const GRAV = 2300, JUMP_V = 800;
+const GOOD = ["🍎","🍌","🥦","🥕","🐟","🥛","💧"];
+const DJUMP_V = 760;
+// obstacle types: w,h = hitbox; tall ones need a double jump
+const OB = {
+  wall:  {w: 46, h: 52},
+  wall2: {w: 50, h: 86},
+  stump: {w: 44, h: 62},
+  tree:  {w: 64, h: 170},
+};
+const AVATARS = ["Bunny", "Kitty", "Panda"];
+
+// ---------------- state ----------------
+let state = "menu", score = 0, energy = 60, lives = 3, dist = 0, speed = 300, zone = 0, t = 0;
+let obstacles = [], goods = [], particles = [], floats = [];
+let nextObst = 700, nextGood = 420, inv = 0, banner = 0, tired = 0, quizForced = false;
+let pools = [], stats = [], streak = 0, sound = true, last = 0, flagX = null, avatar = 0, jumps = 0, treeTip = false;
+const P = {x:150, y:GROUND, vy:0, ground:true, run:0};
+
+let best = 0;
+try { best = +localStorage.getItem("lariSihatBest") || 0; avatar = +localStorage.getItem("lariSihatAvatar") || 0; } catch (e) {}
+if (!(avatar >= 0 && avatar < 3)) avatar = 0;
+
+// ---------------- sound ----------------
+let ac = null;
+function beep(f, d = .1, type = "sine", v = .08, slide = 0) {
+  if (!sound) return;
+  try {
+    ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+    const o = ac.createOscillator(), g = ac.createGain(), n = ac.currentTime;
+    o.type = type; o.frequency.setValueAtTime(f, n);
+    if (slide) o.frequency.exponentialRampToValueAtTime(slide, n + d);
+    g.gain.setValueAtTime(v, n); g.gain.exponentialRampToValueAtTime(.0001, n + d);
+    o.connect(g); g.connect(ac.destination); o.start(n); o.stop(n + d);
+  } catch (e) {}
+}
+const sfx = {
+  jump: () => beep(420, .16, "square", .05, 760),
+  jump2: () => beep(620, .18, "square", .05, 1200),
+  coin: () => { beep(880, .08, "triangle", .07); setTimeout(() => beep(1320, .1, "triangle", .07), 70); },
+  hit:  () => beep(180, .3, "sawtooth", .08, 70),
+  ok:   () => [523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, .14, "triangle", .08), i * 90)),
+  bad:  () => beep(260, .3, "square", .05, 150),
+  zone: () => [392, 523, 659, 784].forEach((f, i) => setTimeout(() => beep(f, .12, "triangle", .07), i * 80)),
+};
+
+// ---------------- confetti ----------------
+const fx = $("fx"), fctx = fx.getContext("2d"); let confetti = [];
+function sizeFx() { fx.width = innerWidth * devicePixelRatio; fx.height = innerHeight * devicePixelRatio; }
+addEventListener("resize", sizeFx); sizeFx();
+function burst(n = 90) {
+  const C = ["#ff5fa2", "#ffd23f", "#3fa9ff", "#3ddc84", "#9b6bff", "#ff8a3d"];
+  for (let i = 0; i < n; i++) confetti.push({x: fx.width / 2, y: fx.height * .45, vx: (Math.random() - .5) * 26 * devicePixelRatio, vy: (-Math.random() * 22 - 6) * devicePixelRatio,
+    r: Math.random() * 6, s: (6 + Math.random() * 6) * devicePixelRatio, c: C[i % 6], life: 1.6 + Math.random()});
+}
+function drawFx(dt) {
+  fctx.clearRect(0, 0, fx.width, fx.height);
+  confetti.forEach(p => { p.x += p.vx; p.y += p.vy; p.vy += .9 * devicePixelRatio; p.vx *= .985; p.r += .2; p.life -= dt;
+    fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.r); fctx.fillStyle = p.c; fctx.fillRect(-p.s / 2, -p.s / 4, p.s, p.s / 2); fctx.restore(); });
+  confetti = confetti.filter(p => p.life > 0 && p.y < fx.height + 40);
+}
+
+// ---------------- helpers ----------------
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const rnd = (a, b) => a + Math.random() * (b - a);
+const pick = a => a[Math.random() * a.length | 0];
+function show(id, on) { $(id).classList.toggle("show", on); }
+
+function hud() {
+  const e = Math.round(energy);
+  $("energyText").textContent = e;
+  $("energyFill").style.width = e + "%";
+  $("energyBar").classList.toggle("low", e < 25);
+  $("lives").textContent = "❤️".repeat(lives) + "🤍".repeat(Math.max(0, 3 - lives));
+  $("score").textContent = score;
+  $("zoneName").textContent = `Zone ${zone + 1}: ${ZONES[zone].name}`;
+  [...$("zones").children].forEach((b, i) => b.className = i < zone ? "done" : i === zone ? "now" : "");
+}
+
+function reset() {
+  score = 0; energy = 0; lives = 3; jumps = 0; treeTip = false; dist = 0; speed = 300; zone = 0; t = 0; streak = 0;
+  obstacles = []; goods = []; particles = []; floats = [];
+  nextObst = 900; nextGood = 520; inv = 0; banner = 2.4; tired = 0; flagX = null;
+  P.y = GROUND; P.vy = 0; P.ground = true;
+  pools = Q.map(z => shuffle(z));
+  stats = ZONES.map(() => ({ok: 0, all: 0}));
+  hud();
+}
+
+function start() {
+  reset();
+  ["startOv", "endOv", "pauseOv", "quizOv"].forEach(id => show(id, false));
+  state = "run"; sfx.zone();
+  KM.setZone(0); KM.start();
+  askQuiz(true, true);
+}
+
+// ---------------- input ----------------
+function jump() {
+  if (state === "menu") return;
+  if (state !== "run" || tired) return;
+  if (!P.ground && jumps >= 2) return;
+  if (energy < JUMP_COST) { if (P.ground) askQuiz(true); return; }
+  energy -= JUMP_COST;
+  if (P.ground) { P.vy = -JUMP_V; P.ground = false; jumps = 1; sfx.jump(); }
+  else { P.vy = -DJUMP_V; jumps = 2; sfx.jump2(); }
+  for (let i = 0; i < 6; i++) particles.push({x: P.x, y: jumps === 1 ? GROUND : P.y, vx: rnd(-80, 30), vy: rnd(-120, -30), life: .4, c: jumps === 1 ? "#e9f7c8" : "#fff59a"});
+  hud();
+}
+window.addEventListener("keydown", e => {
+  if (e.code === "Space" || e.code === "ArrowUp" || e.code === "KeyW") { e.preventDefault(); if (state === "quiz") return; jump(); }
+  else if (e.code === "KeyP" || e.code === "Escape") togglePause();
+  else if (state === "quiz" && /^Digit[1-4]$/.test(e.code)) { const b = $("answers").children[+e.code.slice(5) - 1]; if (b && !b.disabled) b.click(); }
+  else if (state === "quiz" && e.code === "Enter" && $("quizNext").style.display !== "none") $("nextBtn").click();
+});
+canvas.addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
+$("jumpBtn").addEventListener("pointerdown", e => { e.preventDefault(); jump(); });
+$("startBtn").onclick = start; $("againBtn").onclick = start;
+$("avatarBtn").onclick = () => { state = "menu"; show("endOv", false); show("startOv", true); };
+$("restartBtn").onclick = start;
+$("resumeBtn").onclick = () => togglePause();
+$("pauseBtn").onclick = () => togglePause();
+$("quizBtn").onclick = () => { if (state === "run") askQuiz(false); };
+const KM = window.KidsMusic || {start(){}, stop(){}, pause(){}, duck(){}, setZone(){}, setEnabled(){}, isEnabled(){ return false; }, fanfare(){}};
+const musicLabel = () => $("musicBtn").textContent = KM.isEnabled() ? "🎵" : "🔕";
+$("musicBtn").onclick = () => { KM.setEnabled(!KM.isEnabled()); musicLabel(); };
+musicLabel();
+$("soundBtn").onclick = () => { sound = !sound; $("soundBtn").textContent = sound ? "🔊" : "🔇"; };
+document.addEventListener("visibilitychange", () => { if (document.hidden && state === "run") togglePause(); });
+
+function togglePause() {
+  if (state === "run") { state = "paused"; show("pauseOv", true); KM.pause(true); }
+  else if (state === "paused") { state = "run"; show("pauseOv", false); last = performance.now(); KM.pause(false); }
+}
+
+// ---------------- quiz ----------------
+let curQ = null;
+function askQuiz(forced, first) {
+  if (state !== "run") return;
+  state = "quiz"; quizForced = forced; KM.duck(true);
+  if (!pools[zone].length) pools[zone] = shuffle(Q[zone]);
+  curQ = pools[zone].pop();
+  $("qZone").textContent = `${ZONES[zone].icon} Zone ${zone + 1}: ${ZONES[zone].name}`;
+  $("qWhy").textContent = first ? "⚡ Answer to get energy & start running!" : forced ? "😮‍💨 Out of energy!" : "⚡ Get more energy";
+  $("qText").textContent = curQ.q;
+  $("feedback").textContent = ""; $("feedback").className = "feedback";
+  $("quizNext").style.display = "none";
+  const box = $("answers"); box.innerHTML = "";
+  shuffle(curQ.a.map((txt, i) => ({txt, i}))).forEach((o, k) => {
+    const b = document.createElement("button");
+    b.textContent = `${k + 1}. ${o.txt}`; b.dataset.i = o.i;
+    b.onclick = () => answer(o.i, b);
+    box.appendChild(b);
+  });
+  show("quizOv", true);
+}
+function answer(i, btn) {
+  const ok = i === curQ.c, s = stats[zone];
+  s.all++;
+  [...$("answers").children].forEach(b => { b.disabled = true; if (+b.dataset.i === curQ.c) b.classList.add("ok"); });
+  const fb = $("feedback");
+  if (ok) {
+    s.ok++; streak++;
+    const bonus = streak >= 3 ? 50 : 0;
+    energy = Math.min(MAX_E, energy + QUIZ_GAIN); score += 100 + bonus; sfx.ok(); burst();
+    fb.className = "feedback ok";
+    fb.textContent = `✅ Correct! +${QUIZ_GAIN} energy${bonus ? ` · 🔥 ${streak} in a row +${bonus}` : ""}. ${curQ.e}`;
+    $("nextBtn").textContent = "RUN ▶";
+  } else {
+    streak = 0; btn.classList.add("no"); sfx.bad();
+    fb.className = "feedback bad";
+    fb.textContent = `❌ Not quite. ${curQ.e}`;
+    $("nextBtn").textContent = energy < JUMP_COST ? "TRY ANOTHER QUESTION ▶" : "KEEP RUNNING ▶";
+  }
+  hud();
+  $("quizNext").style.display = "flex";
+}
+$("nextBtn").onclick = () => {
+  show("quizOv", false); state = "run"; last = performance.now(); KM.duck(false);
+  if (energy < JUMP_COST) askQuiz(true);
+  else tired = 0;
+};
+
+// ---------------- game loop ----------------
+function update(dt) {
+  t += dt;
+  if (inv > 0) inv -= dt;
+  if (banner > 0) banner -= dt;
+
+  // no energy -> runner stops and has to answer a question
+  if (energy <= 0) {
+    energy = 0;
+    tired += dt;
+    if (P.ground && tired > .7) { askQuiz(true); return; }
+  }
+  const moving = energy > 0 || !P.ground;
+  const v = moving ? speed : 0;
+
+  if (moving) {
+    dist += v * dt;
+    energy = Math.max(0, energy - DRAIN * dt);
+    speed = 300 + Math.min(150, dist / 260);
+    P.run += dt * v / 38;
+  }
+
+  // physics
+  P.vy += GRAV * dt; P.y += P.vy * dt;
+  if (P.y >= GROUND) { P.y = GROUND; P.vy = 0; P.ground = true; jumps = 0; }
+
+  // zone progress
+  const z = Math.min(4, Math.floor(dist / ZONE_LEN));
+  if (z !== zone) { zone = z; KM.setZone(zone); banner = 2.4; score += 200; sfx.zone(); floats.push({x: W / 2, y: 150, txt: "+200 New zone!", life: 1.4, c: "#1f8a4c"}); }
+  const toEnd = ZONE_LEN * 5 - dist;
+  if (toEnd < W && flagX === null) flagX = P.x + toEnd;
+
+  // spawning (stop near the finish)
+  if (toEnd > 500) {
+    nextObst -= v * dt; nextGood -= v * dt;
+    if (nextObst <= 0) {
+      const r = Math.random();
+      const pTree = [.12, .2, .26, .3, .34][zone], pHigh = [.1, .18, .22, .24, .26][zone], pStump = .25;
+      const kind = r < pTree ? "tree" : r < pTree + pHigh ? "wall2" : r < pTree + pHigh + pStump ? "stump" : "wall";
+      obstacles.push({x: W + 40, kind, w: OB[kind].w, h: OB[kind].h, seed: Math.random()});
+      nextObst = rnd(460, 780) + speed * .45 - zone * 15 + (kind === "tree" ? 140 : 0);
+    }
+    if (nextGood <= 0) {
+      goods.push({x: W + 40, y: GROUND - rnd(70, 230), e: pick(GOOD), bob: Math.random() * 6});
+      nextGood = rnd(320, 640);
+    }
+  }
+  obstacles.forEach(o => o.x -= v * dt);
+  goods.forEach(g => g.x -= v * dt);
+  if (flagX !== null) flagX -= v * dt;
+  obstacles = obstacles.filter(o => o.x > -60);
+  goods = goods.filter(g => g.x > -60 && !g.got);
+
+  // collisions
+  const pb = {x: P.x - 18, y: P.y - 66, w: 36, h: 62};
+  const hit = (a, b) => a.x < b.x + b.w && a.x + a.w > b.x && a.y < b.y + b.h && a.y + a.h > b.y;
+  for (const o of obstacles) {
+    if (o.done) continue;
+    if (o.kind === "tree" && !treeTip && o.x < W - 100) { treeTip = true; floats.push({x: W / 2, y: 150, txt: "🌳 Tall tree! Press JUMP twice ⏫", life: 2.4, c: "#14423a"}); }
+    if (inv <= 0 && hit(pb, {x: o.x + 6, y: GROUND - o.h + 6, w: o.w - 12, h: o.h - 6})) {
+      o.done = true; lives--; inv = 1.3; energy = Math.max(0, energy - 8); sfx.hit(); streak = 0;
+      floats.push({x: P.x, y: P.y - 100, txt: "Ouch! -1 ❤️", life: 1, c: "#c4473a"});
+      for (let i = 0; i < 12; i++) particles.push({x: o.x + o.w / 2, y: GROUND - o.h / 2, vx: rnd(-200, 200), vy: rnd(-300, -60), life: .6, c: "#ff9c7a"});
+      hud();
+      if (lives <= 0) return finish(false);
+    } else if (!o.passed && o.x + o.w < P.x - 20) { o.passed = true; score += 10; }
+  }
+  for (const g of goods) {
+    if (!g.got && hit(pb, {x: g.x - 18, y: g.y - 18, w: 36, h: 36})) {
+      g.got = true; score += 25; sfx.coin();
+      floats.push({x: g.x, y: g.y - 20, txt: "+25", life: .8, c: "#2b8a3e"});
+      for (let i = 0; i < 8; i++) particles.push({x: g.x, y: g.y, vx: rnd(-140, 140), vy: rnd(-160, 40), life: .5, c: "#fff59a"});
+    }
+  }
+  if (flagX !== null && flagX <= P.x) return finish(true);
+
+  particles.forEach(p => { p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 600 * dt; p.life -= dt; });
+  particles = particles.filter(p => p.life > 0);
+  floats.forEach(f => { f.y -= 40 * dt; f.life -= dt; });
+  floats = floats.filter(f => f.life > 0);
+  if ((t * 10 | 0) % 2 === 0) hud();
+}
+
+function finish(win) {
+  state = "over"; hud(); KM.stop(); if (win) KM.fanfare();
+  if (win) score += lives * 150;
+  const newBest = score > best;
+  if (newBest) { best = score; try { localStorage.setItem("lariSihatBest", best); } catch (e) {} }
+  $("endEmoji").textContent = win ? "🏆" : "💚";
+  $("endTitle").textContent = win ? `Well done, ${AVATARS[avatar]}, Health Champion!` : `${AVATARS[avatar]} needs a rest!`;
+  const okAll = stats.reduce((a, s) => a + s.ok, 0), all = stats.reduce((a, s) => a + s.all, 0);
+  $("endText").innerHTML = `${win ? `You finished all five zones! Lives bonus +${lives * 150}.<br>` : `You reached Zone ${zone + 1}. Try again!<br>`}` +
+    `Score: <b>${score}</b>${newBest ? " · 🎉 New record!" : ` · Record: ${best}`}<br>Correct answers: <b>${okAll}/${all}</b>`;
+  $("summary").innerHTML = "<b>What you learned:</b>" + ZONES.map((z, i) =>
+    `<div><span>${z.icon} ${z.name}</span><span>${stats[i].all ? `${stats[i].ok}/${stats[i].all} correct` : "–"}</span></div>`).join("");
+  sfx[win ? "ok" : "bad"](); if (win) { burst(160); setTimeout(() => burst(160), 500); }
+  setTimeout(() => show("endOv", true), 400);
+}
+
+// ---------------- drawing ----------------
+function rr(x, y, w, h, r) { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); }
+function cloud(x, y, s) {
+  ctx.fillStyle = "#ffffff"; ctx.beginPath();
+  ctx.arc(x, y, 18 * s, 0, 7); ctx.arc(x + 22 * s, y - 9 * s, 23 * s, 0, 7); ctx.arc(x + 47 * s, y, 17 * s, 0, 7); ctx.fill();
+}
+function draw() {
+  const Z = ZONES[zone], cam = dist;
+  const sky = ctx.createLinearGradient(0, 0, 0, H);
+  sky.addColorStop(0, Z.sky[0]); sky.addColorStop(1, Z.sky[1]);
+  ctx.fillStyle = sky; ctx.fillRect(0, 0, W, H);
+  // rainbow
+  ctx.lineWidth = 14; ctx.globalAlpha = .45;
+  ["#ff5f6d","#ff9f40","#ffd23f","#4cd964","#3fa9ff","#9b6bff"].forEach((c, i) => { ctx.strokeStyle = c; ctx.beginPath(); ctx.arc(330, 330, 250 - i * 14, Math.PI, 0); ctx.stroke(); });
+  ctx.globalAlpha = 1;
+  // smiling sun
+  ctx.save(); ctx.translate(840, 82); ctx.rotate(t * .4);
+  ctx.fillStyle = "#ffb400"; for (let i = 0; i < 12; i++) { ctx.rotate(Math.PI / 6); ctx.beginPath(); ctx.moveTo(-7, -46); ctx.lineTo(0, -64); ctx.lineTo(7, -46); ctx.fill(); }
+  ctx.restore();
+  ctx.fillStyle = "#ffd23f"; ctx.beginPath(); ctx.arc(840, 82, 42, 0, 7); ctx.fill();
+  ctx.fillStyle = "#5a3b00"; ctx.beginPath(); ctx.arc(826, 76, 4.5, 0, 7); ctx.arc(854, 76, 4.5, 0, 7); ctx.fill();
+  ctx.fillStyle = "#ff8fab"; ctx.beginPath(); ctx.ellipse(818, 90, 7, 4, 0, 0, 7); ctx.ellipse(862, 90, 7, 4, 0, 0, 7); ctx.fill();
+  ctx.strokeStyle = "#5a3b00"; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(840, 86, 12, .25, Math.PI - .25); ctx.stroke();
+  const wrap = (x, m) => ((x % m) + m) % m;
+  cloud(wrap(150 - cam * .05, 1200) - 120, 70, .9); cloud(wrap(600 - cam * .04, 1200) - 120, 115, .7); cloud(wrap(950 - cam * .06, 1200) - 120, 55, .8);
+  // hills
+  ctx.fillStyle = Z.hill; ctx.beginPath(); ctx.moveTo(0, GROUND);
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, 300 - 45 * Math.sin((x + cam * .15) / 140) - 20 * Math.sin((x + cam * .15) / 53));
+  ctx.lineTo(W, GROUND); ctx.fill();
+  // near hills
+  ctx.fillStyle = Z.hill2; ctx.beginPath(); ctx.moveTo(0, GROUND);
+  for (let x = 0; x <= W; x += 20) ctx.lineTo(x, 335 - 22 * Math.sin((x + cam * .3) / 90));
+  ctx.lineTo(W, GROUND); ctx.fill();
+  // trees
+  for (let i = 0; i < 9; i++) {
+    const x = wrap(i * 150 - cam * .4, 1350) - 100;
+    ctx.globalAlpha = .55;
+    ctx.fillStyle = "#7a5a3c"; ctx.fillRect(x - 5, 300, 10, 50);
+    ctx.fillStyle = Z.tree; ctx.beginPath(); ctx.arc(x, 295, 30, 0, 7); ctx.arc(x - 18, 310, 20, 0, 7); ctx.arc(x + 18, 310, 20, 0, 7); ctx.fill();
+    ctx.globalAlpha = 1;
+  }
+  // ground
+  const gg = ctx.createLinearGradient(0, GROUND, 0, H); gg.addColorStop(0, "#5ee36a"); gg.addColorStop(1, "#2fbf5b");
+  ctx.fillStyle = gg; ctx.fillRect(0, GROUND, W, H - GROUND);
+  ctx.fillStyle = "#8af58f"; ctx.beginPath(); ctx.moveTo(0, GROUND + 6);
+  for (let x = 0; x <= W + 20; x += 20) { const xx = x - wrap(cam, 20); ctx.quadraticCurveTo(xx + 10, GROUND - 6, xx + 20, GROUND + 6); }
+  ctx.lineTo(W, GROUND + 10); ctx.lineTo(0, GROUND + 10); ctx.fill();
+  const FL = ["#ff5fa2", "#ffd23f", "#3fa9ff", "#ffffff", "#ff8a3d", "#9b6bff"];
+  for (let i = 0; i < 14; i++) {
+    const fx = wrap(i * 83 - cam, 1162) - 100, fy = GROUND + 22 + (i % 3) * 18;
+    ctx.fillStyle = FL[i % FL.length];
+    for (let k = 0; k < 5; k++) { const a = k * 1.2566; ctx.beginPath(); ctx.arc(fx + Math.cos(a) * 5, fy + Math.sin(a) * 5, 4, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "#ffe36e"; ctx.beginPath(); ctx.arc(fx, fy, 3, 0, 7); ctx.fill();
+  }
+  // butterflies
+  for (let i = 0; i < 3; i++) {
+    const bx = wrap(200 + i * 330 - cam * .55 + Math.sin(t * .7 + i) * 40, 1100) - 70, by = 190 + i * 35 + Math.sin(t * 2 + i * 2) * 18, fl = Math.abs(Math.sin(t * 14 + i));
+    ctx.fillStyle = ["#ff5fa2", "#3fa9ff", "#ff9f40"][i];
+    ctx.beginPath(); ctx.ellipse(bx - 6 * fl, by, 7 * fl + 1, 9, -.4, 0, 7); ctx.ellipse(bx + 6 * fl, by, 7 * fl + 1, 9, .4, 0, 7); ctx.fill();
+    ctx.fillStyle = "#2d2a5a"; ctx.fillRect(bx - 1.5, by - 7, 3, 14);
+  }
+  // zone markers
+  for (let k = 1; k < 5; k++) {
+    const x = P.x + k * ZONE_LEN - dist;
+    if (x > -60 && x < W + 60) {
+      ctx.fillStyle = "#fff"; rr(x - 4, GROUND - 80, 8, 80, 3); ctx.fill();
+      ctx.fillStyle = ZONES[k].tree; rr(x - 60, GROUND - 112, 120, 34, 10); ctx.fill();
+      ctx.fillStyle = "#fff"; ctx.font = "700 17px Fredoka, system-ui"; ctx.textAlign = "center"; ctx.fillText(`ZONE ${k + 1} ${ZONES[k].icon}`, x, GROUND - 89);
+    }
+  }
+  // finish flag
+  if (flagX !== null) {
+    ctx.fillStyle = "#555"; ctx.fillRect(flagX, GROUND - 130, 6, 130);
+    for (let r = 0; r < 4; r++) for (let c = 0; c < 6; c++) { ctx.fillStyle = (r + c) % 2 ? "#222" : "#fff"; ctx.fillRect(flagX + 6 + c * 12, GROUND - 130 + r * 12, 12, 12); }
+    ctx.font = "700 19px Fredoka, system-ui"; ctx.fillStyle = "#14423a"; ctx.textAlign = "center"; ctx.fillText("FINISH 🏁", flagX + 40, GROUND - 140);
+  }
+  // goods
+  ctx.textAlign = "center"; ctx.textBaseline = "middle";
+  goods.forEach(g => {
+    const y = g.y + Math.sin(t * 4 + g.bob) * 5;
+    ctx.fillStyle = "#ffffff70"; ctx.beginPath(); ctx.arc(g.x, y, 22, 0, 7); ctx.fill();
+    ctx.font = "32px serif"; ctx.fillText(g.e, g.x, y + 2);
+  });
+  // obstacles
+  obstacles.forEach(drawObstacle);
+  drawPlayer();
+  particles.forEach(p => { ctx.globalAlpha = Math.max(0, p.life * 2); ctx.fillStyle = p.c; ctx.beginPath(); ctx.arc(p.x, p.y, 4, 0, 7); ctx.fill(); });
+  ctx.globalAlpha = 1;
+  floats.forEach(f => { ctx.globalAlpha = Math.min(1, f.life * 2); ctx.font = "700 24px Fredoka, system-ui"; ctx.fillStyle = f.c; ctx.fillText(f.txt, f.x, f.y); });
+  ctx.globalAlpha = 1;
+  // tired hint
+  if (energy <= 0 && state === "run") {
+    ctx.fillStyle = "#ff5fa2ee"; rr(W / 2 - 220, 150, 440, 60, 22); ctx.fill();
+    ctx.fillStyle = "#fff"; ctx.font = "700 24px Fredoka, system-ui"; ctx.fillText("😮‍💨 Out of energy! Answer a question…", W / 2, 181);
+  }
+  // zone banner
+  if (banner > 0 && state !== "menu") {
+    const a = Math.min(1, banner, (2.4 - banner) * 3);
+    ctx.globalAlpha = a; ctx.fillStyle = "#9b6bffee"; rr(W / 2 - 250, 40, 500, 82, 26); ctx.fill();
+    ctx.strokeStyle = "#ffffff"; ctx.lineWidth = 5; ctx.stroke();
+    ctx.fillStyle = "#ffe36e"; ctx.font = "700 19px Fredoka, system-ui"; ctx.fillText(`ZONE ${zone + 1} / 5`, W / 2, 64);
+    ctx.fillStyle = "#fff"; ctx.font = "700 30px Fredoka, system-ui"; ctx.fillText(`${ZONES[zone].icon} ${ZONES[zone].name}`, W / 2, 98);
+    ctx.globalAlpha = 1;
+  }
+  ctx.textBaseline = "alphabetic";
+}
+function drawObstacle(o) {
+  const x = o.x, w = o.w, h = o.h, top = GROUND - h;
+  ctx.globalAlpha = o.done ? .55 : 1;
+  ctx.fillStyle = "#2f6a4a40"; ctx.beginPath(); ctx.ellipse(x + w / 2, GROUND + 3, w / 2 + 6, 6, 0, 0, 7); ctx.fill();
+  if (o.kind === "wall" || o.kind === "wall2") {
+    // earth wall: soil layers with a grassy top and pebbles
+    ctx.fillStyle = "#8a5a35"; rr(x, top, w, h, 6); ctx.fill();
+    ctx.fillStyle = "#a36d42";
+    for (let yy = top + 16; yy < GROUND - 6; yy += 18) { rr(x + 4, yy, w - 8, 7, 3); ctx.fill(); }
+    ctx.fillStyle = "#6e4426";
+    for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.arc(x + 8 + ((o.seed * 97 + k * 23) % (w - 16)), top + 12 + ((o.seed * 53 + k * 31) % (h - 20)), 3, 0, 7); ctx.fill(); }
+    ctx.fillStyle = "#56b35f"; rr(x - 3, top - 4, w + 6, 12, 6); ctx.fill();
+    ctx.fillStyle = "#7fd36d"; for (let k = 0; k < 4; k++) { ctx.beginPath(); ctx.moveTo(x + 4 + k * (w / 4), top - 2); ctx.lineTo(x + 9 + k * (w / 4), top - 11); ctx.lineTo(x + 14 + k * (w / 4), top - 2); ctx.fill(); }
+  } else if (o.kind === "stump") {
+    ctx.fillStyle = "#7a4e2c"; rr(x + 4, top + 8, w - 8, h - 8, 8); ctx.fill();
+    ctx.fillStyle = "#d9a86a"; ctx.beginPath(); ctx.ellipse(x + w / 2, top + 9, w / 2 - 4, 9, 0, 0, 7); ctx.fill();
+    ctx.strokeStyle = "#a9773f"; ctx.lineWidth = 2; ctx.beginPath(); ctx.ellipse(x + w / 2, top + 9, w / 4, 4.5, 0, 0, 7); ctx.stroke();
+    ctx.fillStyle = "#56b35f"; ctx.beginPath(); ctx.arc(x + 6, GROUND - 6, 8, 0, 7); ctx.arc(x + w - 6, GROUND - 5, 7, 0, 7); ctx.fill();
+  } else {
+    // tall tree: needs a double jump
+    ctx.strokeStyle = "#1d5a36"; ctx.lineWidth = 4;
+    ctx.fillStyle = "#6b4223"; rr(x + w / 2 - 12, top + 70, 24, h - 70, 5); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#23804a"; ctx.beginPath();
+    ctx.arc(x + w / 2, top + 34, 34, 0, 7); ctx.arc(x + w / 2 - 20, top + 64, 26, 0, 7); ctx.arc(x + w / 2 + 20, top + 64, 26, 0, 7); ctx.stroke(); ctx.fill();
+    ctx.fillStyle = "#ffcf3f"; rr(x + w / 2 - 20, top - 30, 40, 22, 8); ctx.fill();
+    ctx.fillStyle = "#3b2e00"; ctx.font = "bold 14px system-ui"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("2x ⬆", x + w / 2, top - 19);
+    ctx.fillStyle = "#47b06a"; ctx.beginPath(); ctx.arc(x + w / 2 - 8, top + 26, 16, 0, 7); ctx.fill();
+    ctx.fillStyle = "#ff5a5a"; [[-14, 40], [16, 52], [-2, 70]].forEach(([dx, dy]) => { ctx.beginPath(); ctx.arc(x + w / 2 + dx, top + dy, 5, 0, 7); ctx.fill(); });
+  }
+  ctx.globalAlpha = 1;
+}
+
+// cute animal avatars, drawn standing on (x, y). sw = leg swing, mood: 1 happy, 0 tired
+function drawAnimal(c, type, x, y, sw, mood, tt) {
+  const C = [
+    {body: "#ffffff", line: "#e7d8de", ear: "#ffffff", inner: "#ffb3c7", cheek: "#ffb3c7", feet: "#f4e6ea"},   // rabbit
+    {body: "#ffb35c", line: "#e48f33", ear: "#ffb35c", inner: "#ffd2a8", cheek: "#ff8f8f", feet: "#fff1df"},   // cat
+    {body: "#ffffff", line: "#dcdcdc", ear: "#2b2b2b", inner: "#2b2b2b", cheek: "#ffb3c7", feet: "#2b2b2b"},   // panda
+  ][type];
+  c.save(); c.lineCap = "round"; c.lineJoin = "round";
+  // tail
+  if (type === 1) { c.strokeStyle = C.line; c.lineWidth = 8; c.beginPath(); c.moveTo(x - 18, y - 26); c.quadraticCurveTo(x - 40, y - 40 + Math.sin(tt * 8) * 6, x - 34, y - 58); c.stroke(); }
+  if (type === 0) { c.fillStyle = "#fff"; c.strokeStyle = C.line; c.lineWidth = 2; c.beginPath(); c.arc(x - 20, y - 26, 8, 0, 7); c.fill(); c.stroke(); }
+  // feet
+  c.fillStyle = C.feet;
+  c.beginPath(); c.ellipse(x - 8 + sw * 9, y - 5, 9, 6, 0, 0, 7); c.fill();
+  c.beginPath(); c.ellipse(x + 9 - sw * 9, y - 5, 9, 6, 0, 0, 7); c.fill();
+  // body
+  c.fillStyle = type === 2 ? "#2b2b2b" : C.body; c.strokeStyle = C.line; c.lineWidth = 2;
+  c.beginPath(); c.ellipse(x, y - 24, 19, 18, 0, 0, 7); c.fill(); if (type !== 2) c.stroke();
+  c.fillStyle = type === 2 ? "#ffffff" : "#ffffff99"; c.beginPath(); c.ellipse(x + 2, y - 21, 11, 11, 0, 0, 7); c.fill();
+  // scarf (SDG green)
+  c.fillStyle = "#2fa66a"; rrc(c, x - 16, y - 42, 32, 8, 4); c.fill();
+  c.beginPath(); c.moveTo(x - 12, y - 36); c.lineTo(x - 22 - Math.sin(tt * 10) * 3, y - 28); c.lineTo(x - 8, y - 34); c.fill();
+  // ears (behind head)
+  if (type === 0) {
+    [[-9, -.15], [8, .15]].forEach(([dx, r]) => {
+      c.save(); c.translate(x + dx, y - 68); c.rotate(r + Math.sin(tt * 6 + dx) * .05);
+      c.fillStyle = C.ear; c.strokeStyle = C.line; c.beginPath(); c.ellipse(0, -18, 8, 22, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = C.inner; c.beginPath(); c.ellipse(0, -18, 4, 15, 0, 0, 7); c.fill(); c.restore();
+    });
+  } else if (type === 1) {
+    [[-15, -1], [15, 1]].forEach(([dx, d]) => {
+      c.fillStyle = C.ear; c.strokeStyle = C.line; c.beginPath(); c.moveTo(x + dx - 9 * d, y - 70); c.lineTo(x + dx + 2 * d, y - 92); c.lineTo(x + dx + 10 * d, y - 66); c.closePath(); c.fill(); c.stroke();
+      c.fillStyle = C.inner; c.beginPath(); c.moveTo(x + dx - 4 * d, y - 72); c.lineTo(x + dx + 2 * d, y - 85); c.lineTo(x + dx + 6 * d, y - 70); c.closePath(); c.fill();
+    });
+  } else {
+    c.fillStyle = C.ear; c.beginPath(); c.arc(x - 18, y - 80, 9, 0, 7); c.arc(x + 18, y - 80, 9, 0, 7); c.fill();
+  }
+  // head
+  c.fillStyle = C.body; c.strokeStyle = C.line; c.lineWidth = 2;
+  c.beginPath(); c.ellipse(x, y - 62, 25, 22, 0, 0, 7); c.fill(); c.stroke();
+  if (type === 1) { c.fillStyle = C.line; [-6, 0, 6].forEach(d => { c.fillRect(x + d - 1.5, y - 84, 3, 8); }); }
+  // eyes
+  const ex = 9, eyY = y - 63;
+  if (type === 2) { c.fillStyle = "#2b2b2b"; [-1, 1].forEach(d => { c.beginPath(); c.ellipse(x + d * ex, eyY + 1, 7, 9, d * -.4, 0, 7); c.fill(); }); }
+  [-1, 1].forEach(d => {
+    if (mood) {
+      c.fillStyle = type === 2 ? "#fff" : "#2b2b2b"; c.beginPath(); c.arc(x + d * ex, eyY, 4.5, 0, 7); c.fill();
+      c.fillStyle = type === 2 ? "#2b2b2b" : "#fff"; c.beginPath(); c.arc(x + d * ex + 1.5, eyY - 1.5, 1.7, 0, 7); c.fill();
+    } else {
+      c.strokeStyle = type === 2 ? "#fff" : "#2b2b2b"; c.lineWidth = 2.5; c.beginPath(); c.arc(x + d * ex, eyY + 2, 4, Math.PI + .3, -.3); c.stroke();
+    }
+  });
+  // cheeks
+  c.fillStyle = C.cheek; c.globalAlpha = .75;
+  c.beginPath(); c.ellipse(x - 16, y - 54, 5, 3.5, 0, 0, 7); c.ellipse(x + 16, y - 54, 5, 3.5, 0, 0, 7); c.fill(); c.globalAlpha = 1;
+  // nose + mouth
+  c.fillStyle = type === 0 ? "#ff8fab" : type === 1 ? "#ff7b7b" : "#2b2b2b";
+  c.beginPath(); c.moveTo(x - 3, y - 57); c.lineTo(x + 3, y - 57); c.lineTo(x, y - 54); c.closePath(); c.fill();
+  c.strokeStyle = "#5a3b3b"; c.lineWidth = 1.8; c.beginPath();
+  if (mood) { c.arc(x - 3, y - 53, 3, .2, Math.PI - .2); c.moveTo(x + 6, y - 53); c.arc(x + 3, y - 53, 3, .2, Math.PI - .2); }
+  else { c.moveTo(x - 4, y - 49); c.quadraticCurveTo(x, y - 53, x + 4, y - 49); }
+  c.stroke();
+  if (type === 1) { c.strokeStyle = C.line; c.lineWidth = 1.5; [-1, 1].forEach(d => { c.beginPath(); c.moveTo(x + d * 12, y - 55); c.lineTo(x + d * 26, y - 58); c.moveTo(x + d * 12, y - 52); c.lineTo(x + d * 26, y - 51); c.stroke(); }); }
+  c.restore();
+}
+function rrc(c, x, y, w, h, r) { c.beginPath(); c.roundRect ? c.roundRect(x, y, w, h, r) : c.rect(x, y, w, h); }
+function drawPlayer() {
+  const moving = energy > 0 && state === "run";
+  if (inv > 0 && (t * 12 | 0) % 2) return;
+  ctx.fillStyle = "#2f6a4a55"; ctx.beginPath(); ctx.ellipse(P.x, GROUND + 4, 24, 6, 0, 0, 7); ctx.fill();
+  const sw = P.ground && moving ? Math.sin(P.run) : P.ground ? 0 : .7;
+  const bob = P.ground && moving ? Math.abs(Math.sin(P.run)) * -3 : 0;
+  drawAnimal(ctx, avatar, P.x, P.y + bob, sw, energy > 0 ? 1 : 0, t);
+  if (!P.ground && jumps === 2) { ctx.fillStyle = "#fff59a"; for (let k = 0; k < 3; k++) { ctx.beginPath(); ctx.arc(P.x - 22 + k * 22, P.y + 6, 3, 0, 7); ctx.fill(); } }
+  if (energy <= 0) { ctx.fillStyle = "#6ec6ff"; ctx.beginPath(); ctx.arc(P.x + 24, P.y - 76 + (t * 30 % 12), 3.5, 0, 7); ctx.fill(); }
+}
+
+// avatar picker previews
+const avBtns = [...document.querySelectorAll(".av")];
+function selectAvatar(i) {
+  avatar = i; avBtns.forEach((b, k) => b.classList.toggle("sel", k === i));
+  try { localStorage.setItem("lariSihatAvatar", i); } catch (e) {}
+}
+avBtns.forEach((b, i) => b.onclick = () => { selectAvatar(i); beep(660 + i * 120, .1, "triangle", .07); });
+selectAvatar(avatar);
+function drawPreviews(now) {
+  if (state !== "menu" && !$("startOv").classList.contains("show")) return;
+  const tt = now / 1000;
+  avBtns.forEach((b, i) => {
+    const c = b.querySelector("canvas").getContext("2d");
+    c.clearRect(0, 0, 160, 150);
+    c.fillStyle = i === avatar ? "#ffe9a8" : "#e3f8ec"; c.beginPath(); c.ellipse(80, 132, 52, 10, 0, 0, 7); c.fill();
+    const hop = i === avatar ? Math.abs(Math.sin(tt * 5)) * 12 : 0;
+    c.save(); c.translate(80, 132 - hop); c.scale(1.25, 1.25);
+    drawAnimal(c, i, 0, 0, i === avatar ? Math.sin(tt * 10) : 0, 1, tt + i);
+    c.restore();
+  });
+}
+
+function loop(now) {
+  const dt = Math.min(.05, (now - (last || now)) / 1000); last = now;
+  if (state === "run") update(dt);
+  draw();
+  drawPreviews(now);
+  drawFx(dt);
+  requestAnimationFrame(loop);
+}
+
+$("bestText").textContent = best ? `🏅 Your best record: ${best}` : "Keyboard: SPACE / ↑ to jump · P to pause · 1–4 to answer";
+reset();
+requestAnimationFrame(loop);
+})();
+</script>
+</body>
+</html>

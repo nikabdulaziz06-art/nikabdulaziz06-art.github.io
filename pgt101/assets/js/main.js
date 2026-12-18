@@ -14,6 +14,10 @@ const GAME_HOST = "https://nikabdulaziz06-art.github.io/";
 
 // Setiap item ada dua versi bahasa: BM dan English
 const PERMAINAN = [
+  { tajuk: "Gelembung Sihat ✋ (Kamera)", penerangan: "Kawal dengan pergerakan tangan! Tangkap gelembung SIHAT atau TIDAK SIHAT dan bawa ke portal. 5 soalan, masa direkod. Paling sesuai di laptop berkamera.",
+    gambar: "assets/img/game_gelembung.jpg",
+    versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Gelembung Sihat", pautan: GAME_HOST + "gelembung.html?lang=ms" },
+             { label: "🇬🇧 Play (English)", tajuk: "Healthy Bubbles", pautan: GAME_HOST + "gelembung.html?lang=en" } ] },
   { tajuk: "Lari Sihat 3D: Lompat Bertenaga", penerangan: "Jawab soalan untuk dapat tenaga ⚡, lompat halangan dan kutip makanan sihat dalam 3 lorong!",
     gambar: "assets/img/game_lari3d.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Lari Sihat 3D", pautan: GAME_HOST + "3d.html" },

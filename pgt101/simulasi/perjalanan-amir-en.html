@@ -69,11 +69,17 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fdcf5;font-family:Nu
 .bd b{display:block;font-size:.9rem}.bd .e{font-size:1.8rem;display:block}
 .bd.off{opacity:.45;filter:grayscale(1)}
 .sts{display:grid;grid-template-columns:1fr 1fr;gap:4px 12px;font-size:.85rem;font-weight:700;margin-bottom:6px}
+#net{left:10px;top:150px;padding:6px 10px;font-size:.78rem;font-weight:800;max-width:min(250px,48vw);z-index:5;line-height:1.35}
+#net b{color:#1f6fe5}
+#onl input{flex:1;min-width:0;border:3px solid var(--ink);border-radius:12px;padding:10px;font:800 1.1rem Nunito,sans-serif;text-transform:uppercase;letter-spacing:.08em;color:var(--ink)}
+.btn.blue{background:#1f6fe5}
+#onErr{color:#d1432e;font-weight:800;margin:6px 0 0;font-size:.9rem}
 @media (max-width:700px){
  #map{width:104px;height:104px}#area{width:104px;top:118px;font-size:.7rem}#tools{top:150px;right:10px}
  .rb{width:42px;height:42px;font-size:1.1rem}
  #toast{top:auto;bottom:calc(env(safe-area-inset-bottom,0px) + 212px);max-width:92vw;font-size:.85rem}
  #stats{width:min(220px,52vw);padding:6px 10px 8px}
+ #net{top:132px;max-width:52vw;font-size:.7rem}
  #lang{position:static;margin:0 0 8px}.box{padding:14px}.box h1{font-size:1.8rem}.cb{font-size:.8rem;padding:6px 2px}
  #chat{grid-template-columns:repeat(2,auto);bottom:auto;top:50%;transform:translate(-50%,-50%)}
 }
@@ -97,6 +103,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fdcf5;font-family:Nu
   <button class="rb" id="bMus" aria-label="music">🔊</button>
   <button class="rb" id="bMenu" aria-label="menu">⏸</button>
  </div>
+ <div id="net" class="panel hide"></div>
  <div id="prompt" class="panel hide"></div>
  <div id="toast" class="panel hide"></div>
  <div id="big" class="hide"></div>
@@ -115,6 +122,12 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fdcf5;font-family:Nu
  <div id="chars"></div>
  <div class="ctl" id="ctl"></div>
  <button class="btn" id="bStart"></button>
+ <button class="btn blue" id="bOnline" data-t="online"></button>
+ <div id="onl" class="hide" style="margin-top:10px">
+  <div class="ctl"><b data-t="onT"></b><br><span data-t="onD"></span></div>
+  <div style="display:flex;gap:8px"><input id="room" maxlength="8" value="BOOTH8" autocomplete="off" aria-label="room"><button class="btn blue" id="bJoin" style="margin:0;width:auto;padding:10px 18px" data-t="join"></button></div>
+  <p id="onErr"></p>
+ </div>
  <button class="btn alt hide" id="bReset" data-t="reset"></button>
 </div></div>
 
@@ -134,6 +147,7 @@ html,body{margin:0;height:100%;overflow:hidden;background:#9fdcf5;font-family:Nu
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
 <script src="../../lib/music.js" onerror="this.remove()"></script>
+<script src="online-config.js" onerror="this.remove()"></script>
 <script>
 "use strict";
 const $=id=>document.getElementById(id);
@@ -184,6 +198,11 @@ ms:{title:'Perjalanan Amir',sub:'Dunia Cergas 3D 🌳',
  zone:['🌳 Dataran','🏫 Sekolah','🏋️ Gim','🌳 Taman','🚲 Laluan basikal'],
  chat:['👋 Hai!','🏃 Jom lumba!','🚲 Jom kayuh!','💪 Hebat!','🙏 Terima kasih!','🍎 Jom makan sihat!'],
  reply:['😄 Hai juga!','👍 Jom!','💪 Semangat!','🥳 Best!','🙌 Kamu hebat!','🍌 Saya suka pisang!'],
+ online:'🌐 Main online bersama kawan (maks 4)',onT:'Main bersama kawan, macam Roblox!',onD:'Semua pemain masukkan KOD BILIK yang sama (contoh BOOTH8 atau ASTRA1). Maksimum 4 orang setiap bilik.',join:'Masuk',
+ connecting:'Menyambung…',full:'Bilik penuh (4/4). Cuba kod bilik lain.',noCfg:'Mod online belum disediakan oleh guru/pembina.',netErr:'Gagal menyambung. Semak sambungan internet.',badCode:'Kod bilik: 3–8 huruf/nombor.',
+ joined:n=>`🌐 ${n} masuk ke bilik!`,left:n=>`👋 ${n} keluar.`,room:'Bilik',you:'kamu',
+ raceOn:'🏁 Lumba bersama kawan (online)',raceGo:'🏁 Lumba bermula! Lari ke garisan KUNING!',raceRes:'Keputusan',raceXp:(p,x)=>`${p} Tempat kamu! +${x} XP`,
+ rideTog:'🤝 Kayuh bersama kawan! +40 XP',
  npcSay:['Jom bersenam!','Minum air kosong, ya!','Saya suka berbasikal!','Sayur buat kita kuat!','Hari ni cuaca cantik!','Lari pun seronok!']},
 en:{title:"Amir's Journey",sub:'Active World 3D 🌳',
  story:n=>`${n} wants to be fitter and healthier! Explore this world freely: walk, run, cycle, work out and choose healthy food. Collect XP, look after your stamina and reach Healthy Weight 100%!`,
@@ -223,6 +242,11 @@ en:{title:"Amir's Journey",sub:'Active World 3D 🌳',
  zone:['🌳 Plaza','🏫 School','🏋️ Gym','🌳 Park','🚲 Bike path'],
  chat:['👋 Hi!',"🏃 Let's race!","🚲 Let's ride!",'💪 Awesome!','🙏 Thank you!',"🍎 Let's eat healthy!"],
  reply:['😄 Hi there!',"👍 Let's go!",'💪 You can do it!','🥳 Cool!','🙌 You rock!','🍌 I love bananas!'],
+ online:'🌐 Play online with friends (max 4)',onT:'Play together with friends, like Roblox!',onD:'Everyone types the SAME ROOM CODE (e.g. BOOTH8 or ASTRA1). Up to 4 players per room.',join:'Join',
+ connecting:'Connecting…',full:'Room is full (4/4). Try another room code.',noCfg:'Online mode has not been set up yet.',netErr:'Could not connect. Check the internet connection.',badCode:'Room code: 3–8 letters/numbers.',
+ joined:n=>`🌐 ${n} joined the room!`,left:n=>`👋 ${n} left.`,room:'Room',you:'you',
+ raceOn:'🏁 Race with friends (online)',raceGo:'🏁 Race started! Run to the YELLOW line!',raceRes:'Results',raceXp:(p,x)=>`${p} Your place! +${x} XP`,
+ rideTog:'🤝 Rode together with a friend! +40 XP',
  npcSay:["Let's exercise!",'Drink plain water!','I love cycling!','Veggies make us strong!','Lovely weather today!','Running is fun!']}
 };
 const t=(k,...a)=>{const s=T[L][k];return typeof s==='function'?s(...a):s};
@@ -526,10 +550,10 @@ INT.push({x:22.2,z:50,r:1.8,label:()=>t('slide'),act:slide,foot:1});
 SWINGS.forEach(s=>INT.push({x:s.x,z:s.z+1.2,r:1.4,label:()=>'🎠 '+t('swing'),act:()=>swing(s),foot:1}));
 INT.push({x:26,z:-101.6,r:3,label:()=>t('board'),act:readBoard,foot:1});
 RACKS.forEach(r=>INT.push({x:r.x,z:r.z,r:2.6,label:()=>t('ride'),act:()=>mount(bikeMesh([0xff5d8f,0x3ec46d,0xffc928,0x8b5cf6,0x4cc9f0][Math.floor(Math.random()*5)])),foot:1}));
-NPCS.forEach(n=>INT.push({npc:n,r:3.3,label:()=>n.role==='relay'?t('relay'):n.role==='group'?t('group'):t('talk',n.name),act:()=>talk(n),bikeOK:n.role==='group'}));
+NPCS.forEach(n=>INT.push({npc:n,r:3.3,label:()=>n.role==='relay'?(NET.on&&netCount()>0?t('raceOn'):t('relay')):n.role==='group'?t('group'):t('talk',n.name),act:()=>talk(n),bikeOK:n.role==='group'}));
 
 function nearest(){let best=null,bd=1e9;
- if(P.busy||RELAY&&RELAY.phase!=='done'||GROUP)return null;
+ if(P.busy||RELAY&&RELAY.phase!=='done'||GROUP||ORACE)return null;
  for(const it of INT){if(P.bike&&!it.bikeOK)continue;const x=it.npc?it.npc.x:it.x,z=it.npc?it.npc.z:it.z;if(it.npc&&it.npc.mode!=='wander')continue;const d=Math.hypot(P.x-x,P.z-z);if(d<it.r&&d<bd){bd=d;best=it}}
  if(!P.bike){for(const b of PARKED){const d=Math.hypot(P.x-b.g.position.x,P.z-b.g.position.z);if(d<2&&d<bd){bd=d;best={label:()=>t('ride'),act:()=>{PARKED.splice(PARKED.indexOf(b),1);mount(b)}}}}}
  if(P.bike&&!best)best={label:()=>t('off'),act:dismount};
@@ -550,7 +574,7 @@ let tipI=0;
 function readBoard(){const k=tipI%TIPS.length;tipI++;toast(t('tip')+tl(TIPS[k]),6);if(!S.st.tips.includes(k)){S.st.tips.push(k);addXp(3)}}
 function mount(b){if(P.bike)return;P.bike=b;b.g.visible=true;P.spd=0;snd('bell');toast(t('ride')+' · '+(TOUCH?'⚡':'Shift')+' = 💨')}
 function dismount(){if(!P.bike)return;const b=P.bike;P.bike=null;P.spd=0;b.g.position.set(P.x,0,P.z);b.g.rotation.y=P.yaw;b.wheels.forEach(w=>w.rotation.z=0);parkBike(b);const nx=P.x+Math.cos(P.yaw)*1.1,nz=P.z-Math.sin(P.yaw)*1.1;if(!blocked(nx,nz,.42)){P.x=nx;P.z=nz}}
-function talk(n){if(n.role==='relay'){if(P.bike){toast(t('needFoot'));return}startRelay();return}
+function talk(n){if(n.role==='relay'){if(P.bike){toast(t('needFoot'));return}if(NET.on&&netCount()>0){startOnlineRace();return}startRelay();return}
  if(n.role==='group'){startGroup();return}
  bubble(n,T[L].npcSay[Math.floor(Math.random()*6)]);n.yaw=Math.atan2(P.x-n.x,P.z-n.z)}
 function workout(s){if(S.stam<20){toast(t('tired'));snd('bad');return}
@@ -636,7 +660,7 @@ const W2M=(x,z)=>[(x+114)/228*300,(z+114)/228*300];
  b.strokeStyle='#6b7280';b.lineWidth=4;b.beginPath();BP.forEach((p,i)=>{const[a,c]=W2M(p.x,p.z);i?b.lineTo(a,c):b.moveTo(a,c)});b.closePath();b.stroke();
  b.fillStyle='#5cc4ff';b.beginPath();b.ellipse(...W2M(28,88),8.4*300/228,7*300/228,0,0,TAU);b.fill();rect(67,28,97,32,'#5cc4ff');
  b.font='26px "Segoe UI Emoji","Noto Color Emoji",sans-serif';b.textAlign='center';b.textBaseline='middle';[['🏫',-15,-70],['🍽️',30,-68],['🏋️',-83,0],['🌳',-15,72],['🛝',30,53],['🚲',82,-10],['⛲',0,0]].forEach(([e,x,z])=>b.fillText(e,...W2M(x,z)))}
-function drawMap(){mx.drawImage(mbase,0,0);NPCS.forEach(n=>{const[a,b]=W2M(n.x,n.z);mx.fillStyle='#ff5d8f';mx.beginPath();mx.arc(a,b,5,0,TAU);mx.fill()});
+function drawMap(){mx.drawImage(mbase,0,0);NPCS.forEach(n=>{const[a,b]=W2M(n.x,n.z);mx.fillStyle='#ff5d8f';mx.beginPath();mx.arc(a,b,5,0,TAU);mx.fill()});Object.values(NET.others).forEach(o=>{const[a,b]=W2M(o.x,o.z);mx.fillStyle='#1f6fe5';mx.strokeStyle='#fff';mx.lineWidth=2;mx.beginPath();mx.arc(a,b,7,0,TAU);mx.fill();mx.stroke()});
  const[a,b]=W2M(P.x,P.z);mx.save();mx.translate(a,b);mx.rotate(-P.yaw+Math.PI);mx.fillStyle='#fff';mx.strokeStyle='#173b2b';mx.lineWidth=3;mx.beginPath();mx.moveTo(0,-11);mx.lineTo(8,8);mx.lineTo(0,4);mx.lineTo(-8,8);mx.closePath();mx.fill();mx.stroke();mx.restore()}
 
 /* ---------- bunyi ---------- */
@@ -682,7 +706,7 @@ let curAct=null;
 function doAct(){if(state!=='play')return;if(P.busy&&P.busy.type==='work'){workTap();return}if(curAct)curAct.act()}
 function jump(){if(P.busy){if(P.busy.type==='rest'||P.busy.type==='swing')endSit();return}if(P.bike){snd('bell');bubble(PB,t('bell'),1.2);return}if(P.ground){P.vy=7;P.ground=false;snd('jump')}}
 function toggleChat(){const c=$('chat');if(!c.classList.contains('hide')){c.classList.add('hide');return}c.innerHTML='';T[L].chat.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s;b.addEventListener('click',()=>quickChat(i));c.appendChild(b)});c.classList.remove('hide')}
-function quickChat(i){$('chat').classList.add('hide');bubble(PB,T[L].chat[i]);P.emote=1.6;
+function quickChat(i){$('chat').classList.add('hide');bubble(PB,T[L].chat[i]);P.emote=1.6;if(NET.on){NET.cs=(NET.cs||0)+1;NET.ch=i+1;netSend(true)}
  let best=null,bd=22;NPCS.forEach(n=>{const d=Math.hypot(n.x-P.x,n.z-P.z);if(d<bd){bd=d;best=n}});
  if(best)setTimeout(()=>{bubble(best,T[L].reply[i]);if(best.mode==='wander'){best.yaw=Math.atan2(P.x-best.x,P.z-best.z);best.wait=2;best.cheer=1.5}},700)}
 function openBadges(){renderBadges();$('bdg').classList.remove('hide');state='pause'}
@@ -738,6 +762,7 @@ function update(dt,now){
  // NPC
  NPCS.forEach(n=>updNpc(n,dt));
  updRelay(dt);updGroup(dt);
+ if(NET.on&&P.bike){if(Object.values(NET.others).some(o=>o.b&&Math.hypot(o.x-P.x,o.z-P.z)<20))NET.rideT=(NET.rideT||0)+dt;if(NET.rideT>=45&&!NET.rideDone){NET.rideDone=1;S.st.rides++;addXp(40);S.wp=Math.min(100,S.wp+5);toast(t('rideTog'),4);snd('win');checkBadges()}}
  // animasi dunia
  SWINGS.forEach(s=>{s.ph+=dt*(s.busy?2.2:1.2);s.p.rotation.x=Math.sin(s.ph)*(s.busy?.55:.08)});
  SEESAW.rotation.z=Math.sin(now/900)*.25;spout.scale.y=1+Math.sin(now/200)*.15;
@@ -746,7 +771,7 @@ function update(dt,now){
  flag.rotation.y=Math.sin(now/600)*.2;
  ROOFS.forEach(r=>{const inside=P.x>r.x1&&P.x<r.x2&&P.z>r.z1&&P.z<r.z2;r.m.visible=!inside});
  if(toastT>0){toastT-=dt;if(toastT<=0)$('toast').classList.add('hide')}
- [PB,...NPCS].forEach(e=>{if(e.bubT>0){e.bubT-=dt;if(e.bubT<=0&&e.bub){e.k.g.remove(e.bub);e.bub.material.map.dispose();e.bub=null}}});
+ [PB,...NPCS,...Object.values(NET.others)].forEach(e=>{if(e.bubT>0){e.bubT-=dt;if(e.bubT<=0&&e.bub){e.k.g.remove(e.bub);e.bub.material.map.dispose();e.bub=null}}});
  P.emote=Math.max(0,P.emote-dt);
 }
 function updNpc(n,dt){n.ph+=dt;let moving=0;
@@ -780,19 +805,85 @@ function loop(now){requestAnimationFrame(loop);const dt=Math.min(.05,(now-last)/
   curAct=nearest();const pr=$('prompt');if(curAct){pr.innerHTML=(TOUCH?'':'<kbd>E</kbd>')+'';pr.appendChild(document.createTextNode(curAct.label()));pr.classList.remove('hide')}else pr.classList.add('hide');
   hudT-=dt;if(hudT<=0){hudT=.12;hud()}mapT-=dt;if(mapT<=0){mapT=.1;drawMap()}saveT-=dt;if(saveT<=0){saveT=3;save();checkBadges()}}
  else NPCS.forEach(n=>updNpc(n,0));
+ if(NET.on){updRemotes(dt);netSend(false,dt);updORace(dt)}
  if(PK_kid){if(PB.k!==PK_kid){if(PB.bub&&PB.k)PB.k.g.remove(PB.bub);PB.bub=null;PB.k=PK_kid}renderPlayer()}
  updCam(dt);renderer.render(scene,cam)}
+
+
+/* ================= ONLINE (Firebase, maks 4 pemain) ================= */
+const NET={on:false,others:{},offset:0,sendT:0,hbT:0,last:'',room:'',name:''};
+const FBU='https://www.gstatic.com/firebasejs/10.12.2/';
+const sNow=()=>Date.now()+NET.offset;
+const netCount=()=>Object.keys(NET.others).length;
+function loadJS(src){return new Promise((res,rej)=>{const e=document.createElement('script');e.src=src;e.onload=res;e.onerror=rej;document.head.appendChild(e)})}
+async function netJoin(code){
+ const emu=/[?&]emu=1/.test(location.search);
+ const cfg=emu?{apiKey:'demo-key',projectId:'demo-astra',databaseURL:'http://127.0.0.1:9000?ns=demo-astra'}:window.FB_CONFIG;
+ if(!cfg)throw new Error('nocfg');
+ if(!window.firebase||!firebase.database){await loadJS(FBU+'firebase-app-compat.js');await loadJS(FBU+'firebase-auth-compat.js');await loadJS(FBU+'firebase-database-compat.js')}
+ if(!firebase.apps.length){firebase.initializeApp(cfg);if(emu){firebase.auth().useEmulator('http://127.0.0.1:9099');firebase.database().useEmulator('127.0.0.1',9000)}}
+ const cred=await firebase.auth().signInAnonymously();NET.uid=cred.user.uid;const db=firebase.database();
+ db.ref('.info/serverTimeOffset').on('value',x=>NET.offset=x.val()||0);
+ const pref=db.ref('rooms/'+code+'/players');const snap=await pref.once('value');let n=0;const now=sNow();
+ snap.forEach(c=>{const v=c.val();if(c.key!==NET.uid&&v&&now-(v.t||0)<20000)n++});
+ if(n>=4)throw new Error('full');
+ NET.room=code;NET.pref=pref;NET.me=pref.child(NET.uid);NET.name=CHARS[S.char].n+' '+(10+Math.floor(Math.random()*90));
+ await NET.me.set(netState());NET.me.onDisconnect().remove();
+ pref.on('child_added',onRemote);pref.on('child_changed',onRemote);pref.on('child_removed',x=>dropRemote(x.key,true));
+ NET.raceRef=db.ref('rooms/'+code+'/race');NET.raceRef.on('value',x=>onRace(x.val()));
+ NET.on=true;$('net').classList.remove('hide');netPanel()}
+function netState(){return{n:NET.name,c:S.char,x:+P.x.toFixed(2),z:+P.z.toFixed(2),y:+P.y.toFixed(2),r:+P.yaw.toFixed(2),b:P.bike?1:0,bc:P.bike?P.bike.col:0,m:P.busy?P.busy.type:'',ch:NET.ch||0,cs:NET.cs||0,t:firebase.database.ServerValue.TIMESTAMP}}
+function netSend(force,dt=0){if(!NET.me)return;NET.sendT-=dt;NET.hbT-=dt;if(!force&&NET.sendT>0)return;NET.sendT=.12;
+ const st=netState(),key=[st.x,st.z,st.y,st.r,st.b,st.m,st.cs].join();if(!force&&key===NET.last&&NET.hbT>0)return;NET.last=key;NET.hbT=5;NET.me.set(st).catch(()=>{})}
+function onRemote(x){if(x.key===NET.uid)return;const v=x.val();if(!v)return;let o=NET.others[x.key];
+ if(!o){const k=kid(CHARS[v.c|0]?CHARS[v.c|0].o:CHARS[0].o);k.g.scale.setScalar(.95);scene.add(k.g);const tag=sprite('🌐 '+v.n,{size:34,h:.45,bg:'rgba(31,111,229,.9)',fg:'#fff'});tag.position.y=3.05;k.g.add(tag);
+  o=NET.others[x.key]={k,name:v.n,x:v.x,z:v.z,y:v.y||0,yaw:v.r||0,ph:0,cs:v.cs,bike:null,bub:null,bubT:0};toast(t('joined',v.n));snd('eat');netPanel()}
+ o.tx=v.x;o.tz=v.z;o.ty=v.y||0;o.tr=v.r||0;o.b=v.b;o.bc=v.bc;o.m=v.m||'';o.lt=v.t||sNow();
+ if(v.cs!==o.cs){o.cs=v.cs;if(v.ch)bubble(o,T[L].chat[v.ch-1]||'👋',3)}}
+function dropRemote(id,say){const o=NET.others[id];if(!o)return;scene.remove(o.k.g);if(o.bike)scene.remove(o.bike.g);delete NET.others[id];if(say)toast(t('left',o.name));netPanel()}
+function updRemotes(dt){const now=sNow();for(const id in NET.others){const o=NET.others[id];if(now-o.lt>25000){dropRemote(id,true);continue}
+ const d=Math.hypot(o.tx-o.x,o.tz-o.z);if(d>12){o.x=o.tx;o.z=o.tz}const f=Math.min(1,dt*10),x0=o.x,z0=o.z;o.x+=(o.tx-o.x)*f;o.z+=(o.tz-o.z)*f;o.y+=(o.ty-o.y)*f;o.yaw=turnTo(o.yaw,o.tr,8*dt);
+ const sp=dt>0?Math.hypot(o.x-x0,o.z-z0)/dt:0;o.ph+=sp*dt*1.6;const k=o.k;
+ if(o.b){if(!o.bike)o.bike=bikeMesh(o.bc||0x4cc9f0);o.bike.g.visible=true;o.bike.g.position.set(o.x,0,o.z);o.bike.g.rotation.y=o.yaw;o.bike.wheels.forEach(w=>w.rotation.z-=sp*dt*2.5);o.bike.crank.rotation.x=o.ph;const[f1,f2]=fwd(o.yaw);k.g.position.set(o.x-f1*.25,.27,o.z-f2*.25);k.g.rotation.y=o.yaw;pose(k,'ride',o.ph);k.sh.visible=false}
+ else{if(o.bike)o.bike.g.visible=false;k.sh.visible=true;k.g.position.set(o.x,o.m==='rest'?-.18:o.y,o.z);k.g.rotation.y=o.yaw;
+  if(o.m==='rest'||o.m==='swing')pose(k,'sit',0);else if(o.m==='work')pose(k,'walk',performance.now()/90,1);else if(o.y>.15)pose(k,'jump',0);else if(sp>.5)pose(k,'walk',o.ph,sp>7?1.1:.7);else if(o.bubT>0)pose(k,'wave',performance.now()/300);else pose(k,'idle',performance.now()/400)}}}
+function netPanel(){if(!NET.on)return;const names=[NET.name+' ('+t('you')+')',...Object.values(NET.others).map(o=>o.name)];$('net').innerHTML='';const h=document.createElement('div');h.innerHTML=`🌐 ${t('room')} <b></b> · ${names.length}/4`;h.querySelector('b').textContent=NET.room;$('net').appendChild(h);names.forEach(n=>{const d=document.createElement('div');d.textContent='• '+n;$('net').appendChild(d)})}
+/* --- lumba online (sehingga 4 lorong) --- */
+let ORACE=null;const LANES=[-44.75,-46.25,-47.75,-49.25];
+function startOnlineRace(){if(ORACE)return;NET.raceRef.set({id:Math.random().toString(36).slice(2,9),at:sNow()+5000,by:NET.uid}).catch(()=>{})}
+function onRace(v){if(!v||!v.id)return;if(ORACE&&ORACE.id===v.id){ORACE.res=v.res||{};return}if(sNow()>v.at+20000||NET.lastRace===v.id)return;
+ NET.lastRace=v.id;const ids=[NET.uid,...Object.keys(NET.others)].sort();const lane=LANES[Math.max(0,ids.indexOf(NET.uid))%4];
+ if(P.bike)dismount();if(P.busy&&P.busy.type==='work'){$('work').classList.add('hide');rope.visible=false}if(P.busy&&P.busy.s&&P.busy.type==='swing')P.busy.s.busy=false;
+ P.busy={type:'freeze'};P.x=RSTART;P.z=lane;P.y=0;P.yaw=Math.PI/2;camYaw=Math.PI*1.5-.35;camPitch=.35;
+ ORACE={id:v.id,at:v.at,n:ids.length,res:v.res||{},done:false,fin:false};toast(t('raceGo'),4)}
+function updORace(dt){const R_=ORACE;if(!R_)return;const now=sNow(),c=(R_.at-now)/1000;
+ if(c>0){big(String(Math.ceil(c)));return}
+ if(!R_.started){R_.started=1;P.busy=null;big(t('go'));snd('go');setTimeout(()=>{if(ORACE===R_&&!R_.done)big('')},700)}
+ if(!R_.fin&&P.x>=RBATON-.3){R_.fin=1;const ms=now-R_.at;NET.raceRef.child('res/'+NET.uid).set({ms,n:NET.name}).catch(()=>{});snd('tick')}
+ const got=Object.keys(R_.res).length;
+ if(!R_.done&&(got>=R_.n||now>R_.at+20000)){R_.done=1;const arr=Object.entries(R_.res).sort((a,b)=>a[1].ms-b[1].ms);const me=arr.findIndex(a=>a[0]===NET.uid);
+  const MED=['🥇','🥈','🥉','4️⃣'];toast(t('raceRes')+': '+arr.map((a,i)=>MED[i]+' '+a[1].n+' '+(a[1].ms/1000).toFixed(2)+'s').join('  '),7);
+  if(me>=0){const x=me===0?40:15;if(me===0&&arr.length>1)S.st.relayWin++;addXp(x);big(MED[me]);snd(me===0?'badge':'win');P.emote=2.5}else big('');checkBadges();
+  setTimeout(()=>{big('');if(ORACE===R_)ORACE=null},3500)}}
 
 /* ================= MENU & BAHASA ================= */
 function applyLang(){document.documentElement.lang=L;document.querySelectorAll('[data-t]').forEach(e=>{e.textContent=t(e.dataset.t)});$('lang').textContent=L==='en'?'🇲🇾 Bahasa Melayu':'🇬🇧 English';$('ctl').innerHTML=TOUCH?t('ctlT'):t('ctlK');$('story').textContent=t('story',CHARS[S.char].n);$('bStart').textContent=started||hadSave?t('cont'):t('start');document.title=t('title')+(L==='en'?': Active World 3D':': Dunia Cergas 3D');try{localStorage.setItem('amirLang',L)}catch(e){}if(state!=='menu')hud()}
 let started=false;
 CHARS.forEach((c,i)=>{const b=document.createElement('button');b.className='cb';b.innerHTML=`<span>${c.e}</span>`;b.appendChild(document.createTextNode(c.n));b.addEventListener('click',()=>setChar(i));$('chars').appendChild(b)});
 $('lang').addEventListener('click',()=>{L=L==='en'?'ms':'en';applyLang()});
-$('bStart').addEventListener('click',()=>{if(!started){started=true;$('hud').classList.remove('hide');if(TOUCH)['joy','bJump','bRun'].forEach(i=>$(i).classList.remove('hide'));toast(t('welcome'),5)}resume();setMusic(musicOn);canvas.focus()});
+function startGame(){if(!started){started=true;$('hud').classList.remove('hide');if(TOUCH)['joy','bJump','bRun'].forEach(i=>$(i).classList.remove('hide'));toast(t('welcome'),5)}resume();setMusic(musicOn);canvas.focus()}
+$('bStart').addEventListener('click',startGame);
+$('bOnline').addEventListener('click',()=>{if(NET.on){startGame();return}$('onl').classList.toggle('hide');$('room').focus()});
+$('room').addEventListener('input',e=>{e.target.value=e.target.value.toUpperCase().replace(/[^A-Z0-9]/g,'')});
+$('bJoin').addEventListener('click',async()=>{const code=$('room').value.toUpperCase().replace(/[^A-Z0-9]/g,'');if(code.length<3){$('onErr').textContent=t('badCode');return}
+ $('onErr').textContent=t('connecting');$('bJoin').disabled=true;
+ try{await netJoin(code);$('onErr').textContent='';$('onl').classList.add('hide');$('bOnline').textContent='🌐 '+t('room')+' '+code+' ✓';startGame()}
+ catch(e){$('onErr').textContent=e.message==='full'?t('full'):e.message==='nocfg'?t('noCfg'):t('netErr');console.warn(e)}
+ $('bJoin').disabled=false});
 $('bReset').addEventListener('click',()=>{const c=S.char;S=fresh();S.char=c;save();P.x=0;P.z=9;P.yaw=Math.PI;camYaw=0;if(P.bike)dismount();hud();toast(t('welcome'))});
 if(hadSave)$('bReset').classList.remove('hide');
 setChar(S.char||0);applyLang();hud();drawMap();
-window.__amir={P,get S(){return S},NPCS,act:()=>doAct(),near:()=>curAct&&curAct.label(),tp:(x,z)=>{P.x=x;P.z=z},STATIONS,startRelay,startGroup,get RELAY(){return RELAY},get GROUP(){return GROUP}};
+window.__amir={NET,get ORACE(){return ORACE},netCount,startOnlineRace,P,get S(){return S},NPCS,act:()=>doAct(),near:()=>curAct&&curAct.label(),tp:(x,z)=>{P.x=x;P.z=z},STATIONS,startRelay,startGroup,get RELAY(){return RELAY},get GROUP(){return GROUP}};
 requestAnimationFrame(loop);
 </script>
 </body>

@@ -42,8 +42,8 @@ const PERMAINAN = [
 ];
 
 const SIMULASI = [
-  { tajuk: "Perjalanan Amir: Hidup Sihat", tajukEn: "Amir's Journey: Healthy Living", peneranganEn: "A 6-day mission: weigh yourself, buy healthy food, cook and go jogging until your BMI is below 30!",
-    penerangan: "Misi 6 hari: timbang badan, beli makanan sihat, masak dan berjoging sampai BMI bawah 30!",
+  { tajuk: "Perjalanan Amir: Dunia Cergas 3D", tajukEn: "Amir's Journey: Active World 3D", peneranganEn: "A free-roam 3D world: school & canteen, bike paths, park and gym. Earn XP, watch your stamina, reach Healthy Weight 100% and race with friends!",
+    penerangan: "Dunia 3D bebas jelajah: sekolah & kantin, laluan basikal, taman dan gim. Kumpul XP, jaga stamina, capai Berat Sihat 100% dan lumba bersama kawan!",
     gambar: "assets/img/game_amir.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Perjalanan Amir", pautan: "simulasi/perjalanan-amir.html" },
              { label: "🇬🇧 Play (English)", tajuk: "Amir's Journey", pautan: "simulasi/perjalanan-amir-en.html" } ] },

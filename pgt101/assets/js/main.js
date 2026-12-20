@@ -10,30 +10,40 @@
      ikon      : (pilihan) emoji jika tiada gambar
    Selagi senarai kosong, kad "Akan datang" dipaparkan.
    ========================================================= */
+/* bahasa laman: "ms" atau "en" (diingat pada peranti ini) */
+const LANG_KEY = "misiSihatBahasa";
+let LANG = "ms";
+try { const q = new URLSearchParams(location.search).get("lang"); LANG = (q || localStorage.getItem(LANG_KEY)) === "en" ? "en" : "ms"; } catch {}
+
 const GAME_HOST = "https://nikabdulaziz06-art.github.io/";
 
 // Setiap item ada dua versi bahasa: BM dan English
 const PERMAINAN = [
-  { tajuk: "Gelembung Sihat ✋ (Kamera)", penerangan: "Kawal dengan pergerakan tangan! Tangkap gelembung SIHAT atau TIDAK SIHAT dan bawa ke portal. 5 soalan, masa direkod. Paling sesuai di laptop berkamera.",
+  { tajuk: "Gelembung Sihat ✋ (Kamera)", tajukEn: "Healthy Bubbles ✋ (Camera)", peneranganEn: "Control it with your hand! Grab the HEALTHY or NOT HEALTHY bubble and bring it to the portal. 5 questions, time recorded. Best on a laptop with a camera.",
+    penerangan: "Kawal dengan pergerakan tangan! Tangkap gelembung SIHAT atau TIDAK SIHAT dan bawa ke portal. 5 soalan, masa direkod. Paling sesuai di laptop berkamera.",
     gambar: "assets/img/game_gelembung.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Gelembung Sihat", pautan: GAME_HOST + "gelembung.html?lang=ms" },
              { label: "🇬🇧 Play (English)", tajuk: "Healthy Bubbles", pautan: GAME_HOST + "gelembung.html?lang=en" } ] },
-  { tajuk: "Lari Sihat 3D: Lompat Bertenaga", penerangan: "Jawab soalan untuk dapat tenaga ⚡, lompat halangan dan kutip makanan sihat dalam 3 lorong!",
+  { tajuk: "Lari Sihat 3D: Lompat Bertenaga", tajukEn: "Healthy Run 3D: Energy Jump", peneranganEn: "Answer questions to get energy ⚡, jump over obstacles and collect healthy food in 3 lanes!",
+    penerangan: "Jawab soalan untuk dapat tenaga ⚡, lompat halangan dan kutip makanan sihat dalam 3 lorong!",
     gambar: "assets/img/game_lari3d.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Lari Sihat 3D", pautan: GAME_HOST + "3d.html" },
              { label: "🇬🇧 Play (English)", tajuk: "Healthy Run 3D", pautan: GAME_HOST + "3d-en.html" } ] },
-  { tajuk: "Lari Sihat: Misi Tenaga", penerangan: "Versi 2D: jawab soalan untuk dapat tenaga ⚡, lompat halangan dan pokok, lalui 5 zon sampai TAMAT!",
+  { tajuk: "Lari Sihat: Misi Tenaga", tajukEn: "Healthy Run: Energy Mission", peneranganEn: "2D version: answer questions to get energy ⚡, jump over obstacles and trees, pass 5 zones to the FINISH!",
+    penerangan: "Versi 2D: jawab soalan untuk dapat tenaga ⚡, lompat halangan dan pokok, lalui 5 zon sampai TAMAT!",
     gambar: "assets/img/game_lari.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Lari Sihat: Misi Tenaga", pautan: GAME_HOST + "index.html" },
              { label: "🇬🇧 Play (English)", tajuk: "Healthy Run: Energy Mission", pautan: GAME_HOST + "index-en.html" } ] },
-  { tajuk: "Panjat ke Angkasa Sihat", penerangan: "Lompat dari pokok gergasi, ke awan hingga ke angkasa. Jawab soalan kesihatan setiap 10 saat!",
+  { tajuk: "Panjat ke Angkasa Sihat", tajukEn: "Climb to Healthy Space", peneranganEn: "Jump from giant trees to the clouds and up to space. Answer a health question every 10 seconds!",
+    penerangan: "Lompat dari pokok gergasi, ke awan hingga ke angkasa. Jawab soalan kesihatan setiap 10 saat!",
     gambar: "assets/img/game_panjat.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Panjat ke Angkasa Sihat", pautan: GAME_HOST + "panjat.html" },
              { label: "🇬🇧 Play (English)", tajuk: "Climb to Healthy Space", pautan: GAME_HOST + "panjat-en.html" } ] },
 ];
 
 const SIMULASI = [
-  { tajuk: "Perjalanan Amir: Hidup Sihat", penerangan: "Misi 6 hari: timbang badan, beli makanan sihat, masak dan berjoging sampai BMI bawah 30!",
+  { tajuk: "Perjalanan Amir: Hidup Sihat", tajukEn: "Amir's Journey: Healthy Living", peneranganEn: "A 6-day mission: weigh yourself, buy healthy food, cook and go jogging until your BMI is below 30!",
+    penerangan: "Misi 6 hari: timbang badan, beli makanan sihat, masak dan berjoging sampai BMI bawah 30!",
     gambar: "assets/img/game_amir.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Perjalanan Amir", pautan: "simulasi/perjalanan-amir.html" },
              { label: "🇬🇧 Play (English)", tajuk: "Amir's Journey", pautan: "simulasi/perjalanan-amir-en.html" } ] },
@@ -119,7 +129,7 @@ function renderStars() {
   epButtons.forEach((b, i) => {
     const star = b.querySelector(".ep-star");
     star.textContent = s.includes(i) ? "★" : "☆";
-    star.setAttribute("aria-label", s.includes(i) ? "sudah ditonton" : "belum ditonton");
+    star.setAttribute("aria-label", LANG === "en" ? (s.includes(i) ? "watched" : "not watched yet") : (s.includes(i) ? "sudah ditonton" : "belum ditonton"));
   });
 }
 player.addEventListener("ended", () => {
@@ -169,8 +179,8 @@ function renderCards(el, items) {
         <h3></h3><p></p>
         <div class="lang-btns"></div>
       </div>`;
-    card.querySelector("h3").textContent = item.tajuk;
-    card.querySelector("p").textContent = item.penerangan;
+    card.querySelector("h3").textContent = LANG === "en" ? item.tajukEn : item.tajuk;
+    card.querySelector("p").textContent = LANG === "en" ? item.peneranganEn : item.penerangan;
     item.versi.forEach(v => {
       const b = document.createElement("button");
       b.className = "lang-btn";
@@ -181,8 +191,11 @@ function renderCards(el, items) {
     el.appendChild(card);
   });
 }
-renderCards(document.getElementById("game-list"), PERMAINAN);
-renderCards(document.getElementById("sim-list"), SIMULASI);
+function renderAllCards() {
+  renderCards(document.getElementById("game-list"), PERMAINAN);
+  renderCards(document.getElementById("sim-list"), SIMULASI);
+}
+renderAllCards();
 
 /* ---------------- mobile nav ---------------- */
 const toggle = document.querySelector(".nav-toggle");
@@ -192,3 +205,43 @@ toggle.addEventListener("click", () => {
   toggle.setAttribute("aria-expanded", open);
 });
 links.querySelectorAll("a").forEach(a => a.addEventListener("click", () => links.classList.remove("open")));
+
+/* ---------------- tukar bahasa (BM / English) ---------------- */
+function applyLang(lang, save) {
+  LANG = lang;
+  if (save) { try { localStorage.setItem(LANG_KEY, lang); } catch {} }
+  document.documentElement.lang = lang === "en" ? "en" : "ms";
+  document.querySelectorAll("[data-en]").forEach(el => {
+    if (el.dataset.ms === undefined) el.dataset.ms = el.innerHTML;
+    el.innerHTML = lang === "en" ? el.dataset.en : el.dataset.ms;
+  });
+  const lt = document.getElementById("lang-toggle");
+  lt.textContent = lang === "en" ? "🇲🇾 BM" : "🇬🇧 EN";
+  lt.title = lang === "en" ? "Tukar ke Bahasa Melayu" : "Switch to English";
+  document.title = lang === "en" ? "Health Mission with Nana" : "Misi Sihat Bersama Nana";
+  document.getElementById("to-top").setAttribute("aria-label", lang === "en" ? "Back to top" : "Kembali ke atas");
+  renderAllCards();
+  renderStars();
+  // podcast ikut bahasa, jika video belum dimainkan
+  const want = lang === "en" ? 1 : 0;
+  if (current !== want && (player.paused || player.ended)) loadEpisode(want, false);
+}
+document.getElementById("lang-toggle").addEventListener("click", () => applyLang(LANG === "en" ? "ms" : "en", true));
+applyLang(LANG, false);
+
+/* ---------------- butang kembali ke atas ---------------- */
+const toTop = document.getElementById("to-top");
+function onScroll() { toTop.classList.toggle("show", window.scrollY > 600); }
+window.addEventListener("scroll", onScroll, { passive: true });
+onScroll();
+toTop.addEventListener("click", e => { e.preventDefault(); window.scrollTo({ top: 0, behavior: "smooth" }); });
+
+/* ---------------- kongsi ---------------- */
+const SITE_URL = "https://nikabdulaziz06-art.github.io/pgt101/";
+document.getElementById("share-btn").addEventListener("click", async () => {
+  const data = { title: document.title, text: LANG === "en" ? "Health Mission with Nana: podcast, games and simulation for kids!" : "Misi Sihat Bersama Nana: podcast, permainan dan simulasi untuk kanak-kanak!", url: SITE_URL };
+  try {
+    if (navigator.share) { await navigator.share(data); return; }
+  } catch (e) { if (e && e.name === "AbortError") return; }
+  window.open("https://wa.me/?text=" + encodeURIComponent(data.text + " " + SITE_URL), "_blank", "noopener");
+});

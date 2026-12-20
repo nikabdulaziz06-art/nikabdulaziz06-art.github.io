@@ -8,17 +8,28 @@
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;700;800&family=Nunito:wght@500;700;800&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="assets/css/style.css?v=20261220">
+  <link rel="stylesheet" href="assets/css/style.css?v=20261221">
+  <meta name="theme-color" content="#2f9e5b">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Misi Sihat Bersama Nana · PGT101">
+  <meta property="og:title" content="Misi Sihat Bersama Nana 🍎 Langkah Kecil, Perubahan Besar">
+  <meta property="og:description" content="Podcast, tips sihat, permainan dan simulasi untuk kanak-kanak (BM &amp; English). Projek PGT101 Kumpulan ASTRA, USM · SDG 3.">
+  <meta property="og:url" content="https://nikabdulaziz06-art.github.io/pgt101/">
+  <meta property="og:image" content="https://nikabdulaziz06-art.github.io/pgt101/assets/img/og_pgt101.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:image" content="https://nikabdulaziz06-art.github.io/pgt101/assets/img/og_pgt101.jpg">
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🍎</text></svg>">
 </head>
 <body>
 
 <!-- ============ VIDEO PEMBUKAAN ============ -->
 <div id="intro" class="intro" role="dialog" aria-modal="true" aria-label="Video pembukaan">
-  <video id="intro-video" src="videos/video_pembukaan_pgt101.mp4?v=20261220" playsinline preload="auto"></video>
+  <video id="intro-video" src="videos/video_pembukaan_pgt101.mp4?v=20261221" playsinline preload="auto"></video>
   <button id="intro-tap" class="intro-tap" type="button" hidden><span>▶</span>Tekan untuk mula · Tap to start</button>
   <div class="intro-btns">
-    <button id="intro-skip" class="intro-btn intro-skip" type="button">Masuk laman web ⏭</button>
+    <button id="intro-skip" class="intro-btn intro-skip" type="button" data-en="Enter website ⏭">Masuk laman web ⏭</button>
   </div>
 </div>
 
@@ -28,10 +39,12 @@
   <button class="nav-toggle" aria-label="Buka menu" aria-expanded="false">☰</button>
   <nav class="nav-links">
     <a href="#podcast">🎧 Podcast</a>
-    <a href="#tips">💡 Tips Sihat</a>
-    <a href="#permainan">🎮 Permainan</a>
-    <a href="#simulasi">🧪 Simulasi</a>
+    <a href="#tips" data-en="💡 Health Tips">💡 Tips Sihat</a>
+    <a href="#permainan" data-en="🎮 Games">🎮 Permainan</a>
+    <a href="#simulasi" data-en="🧪 Simulation">🧪 Simulasi</a>
+    <a href="#tentang" data-en="👥 About Us">👥 Tentang Kami</a>
   </nav>
+  <button id="lang-toggle" class="lang-toggle" type="button" aria-label="Tukar bahasa / Change language">🇬🇧 EN</button>
 </header>
 
 <div class="fruits" aria-hidden="true"><span style="--x:3%;--s:34px;--d:30s;--dl:0s">🍎</span><span style="--x:94%;--s:36px;--d:34s;--dl:-6s">🍌</span><span style="--x:8%;--s:30px;--d:38s;--dl:-14s">🥕</span><span style="--x:88%;--s:32px;--d:30s;--dl:-20s">🍇</span><span style="--x:5%;--s:28px;--d:26s;--dl:-11s">🍓</span><span style="--x:91%;--s:34px;--d:40s;--dl:-27s">🥦</span><span style="--x:2%;--s:32px;--d:36s;--dl:-24s">🍊</span><span style="--x:96%;--s:36px;--d:44s;--dl:-33s">🍉</span><span style="--x:11%;--s:28px;--d:32s;--dl:-5s">🥑</span><span style="--x:85%;--s:30px;--d:29s;--dl:-15s">🍐</span></div>
@@ -41,16 +54,16 @@
   <div class="cloud c1"></div><div class="cloud c2"></div><div class="cloud c3"></div>
   <div class="sun"></div>
   <div class="hero-text">
-    <p class="hero-hi">Hai adik-adik! 👋</p>
-    <h1>Misi Sihat:<br><span class="rainbow">Adik Bijak, Badan Cergas!</span></h1>
-    <p class="hero-sub">Jom dengar podcast Nana, belajar tips sihat dan main permainan yang menyeronokkan!</p>
+    <p class="hero-hi" data-en="Hi kids! 👋">Hai adik-adik! 👋</p>
+    <h1 data-en="Health Mission:&lt;br&gt;&lt;span class=&quot;rainbow&quot;&gt;Smart Kids, Active Bodies!&lt;/span&gt;">Misi Sihat:<br><span class="rainbow">Adik Bijak, Badan Cergas!</span></h1>
+    <p class="hero-sub" data-en="Listen to Nana&#x27;s podcast, learn healthy tips and play fun games!">Jom dengar podcast Nana, belajar tips sihat dan main permainan yang menyeronokkan!</p>
     <div class="hero-btns">
-      <a href="#podcast" class="btn btn-yellow">▶ Tonton Podcast</a>
-      <a href="#permainan" class="btn btn-pink">🎮 Jom Main</a>
+      <a href="#podcast" class="btn btn-yellow" data-en="▶ Watch Podcast">▶ Tonton Podcast</a>
+      <a href="#permainan" class="btn btn-pink" data-en="🎮 Let&#x27;s Play">🎮 Jom Main</a>
     </div>
     <div class="stars-box" aria-live="polite">
-      <span>Bintang kamu:</span> <span id="stars">☆☆</span>
-      <small>Tonton podcast sampai habis (BM &amp; English) untuk dapat bintang!</small>
+      <span data-en="Your stars:">Bintang kamu:</span> <span id="stars">☆☆</span>
+      <small data-en="Watch the podcast to the end (BM &amp;amp; English) to earn stars!">Tonton podcast sampai habis (BM &amp; English) untuk dapat bintang!</small>
     </div>
   </div>
   <div class="hero-img">
@@ -62,8 +75,8 @@
 
 <!-- ============ PODCAST ============ -->
 <section id="podcast" class="section sec-podcast">
-  <h2 class="title"><span>🎧</span> Podcast Nana</h2>
-  <p class="lead">Nana terangkan rahsia pinggan sihat. Pilih bahasa: Bahasa Melayu atau English!</p>
+  <h2 class="title" data-en="&lt;span&gt;🎧&lt;/span&gt; Nana&#x27;s Podcast"><span>🎧</span> Podcast Nana</h2>
+  <p class="lead" data-en="Nana explains the healthy plate secret. Choose a language: Bahasa Melayu or English!">Nana terangkan rahsia pinggan sihat. Pilih bahasa: Bahasa Melayu atau English!</p>
 
   <div class="player-wrap">
     <div class="player">
@@ -99,32 +112,32 @@
 
 <!-- ============ TIPS ============ -->
 <section id="tips" class="section sec-tips">
-  <h2 class="title"><span>💡</span> 4 Tips Sihat Nana</h2>
-  <p class="lead">Mulakan dengan perkara kecil. Klik kad untuk lihat rahsianya!</p>
+  <h2 class="title" data-en="&lt;span&gt;💡&lt;/span&gt; Nana&#x27;s 4 Health Tips"><span>💡</span> 4 Tips Sihat Nana</h2>
+  <p class="lead" data-en="Start with small things. Click a card to see the secret!">Mulakan dengan perkara kecil. Klik kad untuk lihat rahsianya!</p>
   <div class="tips">
     <button class="tip t-green">
       <img src="assets/img/tip_pinggan.jpg" alt="Pinggan sihat" loading="lazy">
       <span class="tip-num">1</span>
-      <h3>Makan Berkhasiat</h3>
-      <p class="tip-more">Separuh pinggan <b>sayur & buah</b>, suku <b>karbohidrat</b> (nasi, roti, mi), suku <b>protein</b> (ikan, ayam, telur).</p>
+      <h3 data-en="Eat Healthy">Makan Berkhasiat</h3>
+      <p class="tip-more" data-en="Half the plate &lt;b&gt;vegetables &amp;amp; fruit&lt;/b&gt;, a quarter &lt;b&gt;carbohydrates&lt;/b&gt; (rice, bread, noodles), a quarter &lt;b&gt;protein&lt;/b&gt; (fish, chicken, eggs).">Separuh pinggan <b>sayur & buah</b>, suku <b>karbohidrat</b> (nasi, roti, mi), suku <b>protein</b> (ikan, ayam, telur).</p>
     </button>
     <button class="tip t-orange">
       <img src="assets/img/tip_gerak.jpg" alt="Kanak-kanak bersukan" loading="lazy">
       <span class="tip-num">2</span>
-      <h3>Banyakkan Bergerak</h3>
-      <p class="tip-more">Berjogging, berbasikal, badminton atau lompat tali. Otot & tulang kuat, <b>jantung sihat</b>!</p>
+      <h3 data-en="Move More">Banyakkan Bergerak</h3>
+      <p class="tip-more" data-en="Jogging, cycling, badminton or skipping rope. Strong muscles &amp;amp; bones, &lt;b&gt;healthy heart&lt;/b&gt;!">Berjogging, berbasikal, badminton atau lompat tali. Otot & tulang kuat, <b>jantung sihat</b>!</p>
     </button>
     <button class="tip t-blue">
       <img src="assets/img/tip_air.jpg" alt="Air kosong lawan minuman manis" loading="lazy">
       <span class="tip-num">3</span>
-      <h3>Minum Air Kosong</h3>
-      <p class="tip-more">Air kosong bantu kawal suhu badan dan elak <b>dehidrasi</b>. Bawa botol air sendiri ke sekolah!</p>
+      <h3 data-en="Drink Plain Water">Minum Air Kosong</h3>
+      <p class="tip-more" data-en="Plain water helps control body temperature and prevents &lt;b&gt;dehydration&lt;/b&gt;. Bring your own water bottle to school!">Air kosong bantu kawal suhu badan dan elak <b>dehidrasi</b>. Bawa botol air sendiri ke sekolah!</p>
     </button>
     <button class="tip t-purple">
       <img src="assets/img/tip_tidur.jpg" alt="Nana tidur" loading="lazy">
       <span class="tip-num">4</span>
-      <h3>Tidur Cukup</h3>
-      <p class="tip-more">Kanak-kanak 6–12 tahun perlukan <b>9–12 jam</b> tidur setiap malam. Jangan main game sampai tengah malam!</p>
+      <h3 data-en="Sleep Enough">Tidur Cukup</h3>
+      <p class="tip-more" data-en="Children aged 6–12 need &lt;b&gt;9–12 hours&lt;/b&gt; of sleep every night. Don&#x27;t play games until midnight!">Kanak-kanak 6–12 tahun perlukan <b>9–12 jam</b> tidur setiap malam. Jangan main game sampai tengah malam!</p>
     </button>
   </div>
 </section>
@@ -133,16 +146,55 @@
      Untuk tambah permainan: lihat README.md (bahagian "Tambah permainan & simulasi").
      Kad di bawah dijana oleh assets/js/main.js daripada senarai PERMAINAN. -->
 <section id="permainan" class="section sec-games">
-  <h2 class="title"><span>🎮</span> Permainan</h2>
-  <p class="lead">Uji kepandaian kamu tentang makanan dan gaya hidup sihat! Ada versi BM dan English.</p>
+  <h2 class="title" data-en="&lt;span&gt;🎮&lt;/span&gt; Games"><span>🎮</span> Permainan</h2>
+  <p class="lead" data-en="Test what you know about food and healthy living! Available in BM and English.">Uji kepandaian kamu tentang makanan dan gaya hidup sihat! Ada versi BM dan English.</p>
   <div class="cards" id="game-list"></div>
 </section>
 
 <!-- ============ SIMULASI ============ -->
 <section id="simulasi" class="section sec-sims">
-  <h2 class="title"><span>🧪</span> Simulasi</h2>
-  <p class="lead">Cuba sendiri dan lihat apa yang berlaku pada badan kita! Ada versi BM dan English.</p>
+  <h2 class="title" data-en="&lt;span&gt;🧪&lt;/span&gt; Simulation"><span>🧪</span> Simulasi</h2>
+  <p class="lead" data-en="Try it yourself and see what happens to our body! Available in BM and English.">Cuba sendiri dan lihat apa yang berlaku pada badan kita! Ada versi BM dan English.</p>
   <div class="cards" id="sim-list"></div>
+</section>
+
+<!-- ============ TENTANG KAMI ============ -->
+<section id="tentang" class="section sec-about">
+  <h2 class="title" data-en="&lt;span&gt;👥&lt;/span&gt; About Us"><span>👥</span> Tentang Kami</h2>
+  <p class="lead" data-en="Healthy: &lt;b&gt;Small Steps, Big Change&lt;/b&gt;">Sihat: <b>Langkah Kecil, Perubahan Besar</b></p>
+  <div class="about">
+    <div class="about-card about-abs">
+      <span class="sdg"><b>3</b> SDG · GOOD HEALTH AND WELL-BEING</span>
+      <h3 data-en="Abstract">Abstrak</h3>
+      <p data-en="An interactive website that helps primary school pupils practise 4 healthy habits: balanced eating, staying active, drinking plain water and getting enough sleep. It contains Nana's podcast, quiz games, a hand-controlled game and a simulation, all in Bahasa Melayu and English.">Laman web interaktif yang membantu murid sekolah rendah mengamalkan 4 tabiat sihat: makan seimbang, banyak bergerak, minum air kosong dan tidur cukup. Ia mengandungi podcast Nana, permainan kuiz, permainan kawalan tangan dan simulasi, semuanya dalam Bahasa Melayu dan English.</p>
+      <ul class="about-facts">
+        <li data-en="📘 PGT101 Educational Psychology">📘 PGT101 Psikologi Pendidikan</li>
+        <li data-en="🗓️ Semester 1, 2026">🗓️ Semester 1, 2026</li>
+        <li>🏫 Universiti Sains Malaysia</li>
+        <li data-en="👨‍🏫 Lecturer: Prof. Dr. Hairul Nizam Ismail">👨‍🏫 Pensyarah: Prof. Dr. Hairul Nizam Ismail</li>
+      </ul>
+    </div>
+    <div class="about-card about-team">
+      <h3 data-en="ASTRA Group">Kumpulan ASTRA</h3>
+      <div class="team-photos">
+        <img src="assets/img/ahli/ahli_1.jpg" alt="Ahli kumpulan 1" loading="lazy">
+        <img src="assets/img/ahli/ahli_2.jpg" alt="Ahli kumpulan 2" loading="lazy">
+        <img src="assets/img/ahli/ahli_3.jpg" alt="Ahli kumpulan 3" loading="lazy">
+        <img src="assets/img/ahli/ahli_4.jpg" alt="Ahli kumpulan 4" loading="lazy">
+      </div>
+      <ul class="team-names">
+        <li>Nurul Atiqah Husna Binti Azli</li>
+        <li>Nur Miza Najwa Binti Jisam</li>
+        <li>Nik Abdul Aziz Bin Abd Patah</li>
+        <li>Fretty Mokumi</li>
+      </ul>
+    </div>
+    <div class="about-card about-qr">
+      <img src="assets/img/qr_web_pgt101.png" alt="Kod QR laman web" loading="lazy">
+      <p data-en="Scan to open this website on your phone and share it with friends!">Imbas untuk buka laman web ini di telefon dan kongsi dengan kawan-kawan!</p>
+      <button id="share-btn" class="btn btn-yellow" type="button" data-en="📤 Share">📤 Kongsi</button>
+    </div>
+  </div>
 </section>
 
 <!-- ============ PENUTUP ============ -->
@@ -150,30 +202,32 @@
   <div class="bye">
     <img src="assets/img/nana_botol.png" alt="Nana memegang botol air" loading="lazy">
     <div>
-      <h2>Jumpa lagi, adik-adik! 💛</h2>
-      <p>Marilah sama-sama kita mengamalkan pemakanan sihat dan gaya hidup sihat.</p>
-      <a href="#utama" class="btn btn-yellow">⬆ Kembali ke atas</a>
+      <h2 data-en="See you again, kids! 💛">Jumpa lagi, adik-adik! 💛</h2>
+      <p data-en="Let's all practise healthy eating and a healthy lifestyle together.">Marilah sama-sama kita mengamalkan pemakanan sihat dan gaya hidup sihat.</p>
+      <a href="#utama" class="btn btn-yellow" data-en="⬆ Back to top">⬆ Kembali ke atas</a>
     </div>
   </div>
 </section>
 </main>
 
 <footer class="footer">
-  <p>Misi Sihat Bersama Nana · PGT101</p>
+  <p data-en="Health Mission with Nana · PGT101 · ASTRA Group, USM">Misi Sihat Bersama Nana · PGT101 · Kumpulan ASTRA, USM</p>
 </footer>
+
+<a href="#utama" id="to-top" class="to-top" aria-label="Kembali ke atas">⬆</a>
 
 <!-- Tetingkap untuk buka permainan / simulasi -->
 <dialog id="play-dialog" class="play-dialog">
   <div class="dialog-bar">
     <b id="play-title"></b>
     <span class="dialog-actions">
-      <a id="play-newtab" href="#" target="_blank" rel="noopener">⛶ Skrin penuh</a>
+      <a id="play-newtab" href="#" target="_blank" rel="noopener" data-en="⛶ Full screen">⛶ Skrin penuh</a>
       <button id="play-close" aria-label="Tutup">✕</button>
     </span>
   </div>
   <iframe id="play-frame" title="Permainan" allow="fullscreen; autoplay; camera"></iframe>
 </dialog>
 
-<script src="assets/js/main.js?v=20261220"></script>
+<script src="assets/js/main.js?v=20261221"></script>
 </body>
 </html>

@@ -47,6 +47,11 @@ const SIMULASI = [
     gambar: "assets/img/game_amir.jpg",
     versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Perjalanan Amir", pautan: "simulasi/perjalanan-amir.html" },
              { label: "🇬🇧 Play (English)", tajuk: "Amir's Journey", pautan: "simulasi/perjalanan-amir-en.html" } ] },
+  { tajuk: "Perjalanan Amir: Hidup Sihat (Klasik)", tajukEn: "Amir's Journey: Healthy Living (Classic)", peneranganEn: "The original version! A 6-day mission: weigh yourself, buy healthy food, cook and go jogging until your BMI is below 30!",
+    penerangan: "Versi asal! Misi 6 hari: timbang badan, beli makanan sihat, masak dan berjoging sampai BMI bawah 30!",
+    gambar: "assets/img/game_amir_klasik.jpg",
+    versi: [ { label: "🇲🇾 Main (BM)", tajuk: "Perjalanan Amir (Klasik)", pautan: "simulasi/perjalanan-amir-klasik.html" },
+             { label: "🇬🇧 Play (English)", tajuk: "Amir's Journey (Classic)", pautan: "simulasi/perjalanan-amir-klasik-en.html" } ] },
 ];
 
 /* ---------------- video pembukaan ---------------- */

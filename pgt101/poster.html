@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Poster SihatQuest · Kumpulan ASTRA</title>
+<meta name="description" content="Poster inovasi SihatQuest oleh Kumpulan ASTRA (PGT101, USM): Langkah Kecil, Perubahan Besar!">
+<meta name="theme-color" content="#3b9aa3">
+<meta property="og:title" content="Poster SihatQuest · Kumpulan ASTRA">
+<meta property="og:image" content="https://nikabdulaziz06-art.github.io/pgt101/assets/poster/logo_astra.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Lilita+One&family=Nunito:wght@600;700;800;900&display=swap" rel="stylesheet">
+<style>
+:root{
+  --teal:#3b9aa3; --teal-d:#2a7880; --lime:#c9ef8b; --lime-d:#9fd45a; --cream:#f3f8c8;
+  --green:#3f7d3a; --green-d:#2d5e2a; --olive:#a9c25a; --ink:#21401f; --card:#e9f7c9;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{margin:0;font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:#bfe6d8;
+  background-image:url(assets/poster/langit.webp);background-size:100% auto;background-repeat:repeat-y;min-height:100vh;overflow-x:hidden}
+a{color:inherit}
+.topbar{position:sticky;top:0;z-index:30;display:flex;gap:10px;align-items:center;justify-content:space-between;
+  padding:10px 16px;background:rgba(255,255,255,.88);backdrop-filter:blur(8px);box-shadow:0 2px 14px rgba(0,0,0,.08)}
+.topbar a,.topbar button{font:800 .95rem Nunito,sans-serif;text-decoration:none;border:0;cursor:pointer;
+  background:var(--green);color:#fff;padding:8px 14px;border-radius:999px;white-space:nowrap}
+.topbar .back{background:#fff;color:var(--green);border:2px solid var(--green)}
+.topbar span{font-family:"Lilita One";color:var(--green);font-size:1.15rem;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+
+.poster{position:relative;max-width:920px;margin:22px auto 40px;padding:0 16px 30px}
+.deco{position:absolute;pointer-events:none;z-index:0;filter:drop-shadow(0 8px 10px rgba(0,0,0,.18));animation:bob 6s ease-in-out infinite}
+.deco.l{left:-90px}.deco.r{right:-90px}
+@keyframes bob{50%{transform:translateY(-12px) rotate(4deg)}}
+.poster > *:not(.deco){position:relative;z-index:1}
+
+.logos{background:#fff;border-radius:0 0 22px 22px;margin:-22px auto 0;max-width:600px;padding:14px 20px;text-align:center;box-shadow:0 10px 24px rgba(0,0,0,.12)}
+.logos img{max-width:100%;height:auto;display:block;margin:auto}
+.title{text-align:center;margin-top:18px}
+.title img.tajuk{width:min(640px,94%);height:auto;filter:drop-shadow(0 0 14px rgba(200,255,90,.65));animation:glow 3s ease-in-out infinite}
+@keyframes glow{50%{filter:drop-shadow(0 0 26px rgba(210,255,110,.95))}}
+.ribbon{position:relative;width:min(620px,96%);margin:-6px auto 0;aspect-ratio:900/251;background:url(assets/poster/reben.webp) center/100% 100% no-repeat;
+  display:flex;align-items:center;justify-content:center;padding:0 9% 7%}
+.ribbon b{font-family:"Lilita One";font-weight:400;color:var(--green);font-size:clamp(.95rem,3.4vw,1.55rem);text-align:center;line-height:1.1;white-space:nowrap}
+.sub{text-align:center;font-weight:900;color:#fff;text-shadow:0 2px 6px rgba(0,0,0,.35);font-size:clamp(.95rem,2.4vw,1.15rem);margin:10px auto 18px;max-width:760px}
+
+.team{display:flex;justify-content:center;gap:clamp(6px,2vw,18px);align-items:flex-end}
+.team img{width:clamp(70px,19vw,170px);height:auto;filter:drop-shadow(0 6px 8px rgba(0,0,0,.25))}
+.group{background:var(--cream);border-radius:22px;margin-top:-10px;padding:16px 20px;text-align:center;box-shadow:0 8px 20px rgba(0,0,0,.12);border:3px solid #fff}
+.group h2{font-family:"Lilita One";font-weight:400;color:var(--green);margin:0 0 6px;font-size:clamp(1.1rem,3vw,1.45rem)}
+.group p{margin:3px 0;font-weight:800}
+.group .astra{width:min(260px,60%);height:auto;margin:4px auto 2px;display:block}
+
+.grid{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:22px}
+.box{background:linear-gradient(160deg,#f1fbd9,#d6f0a6);border:4px solid var(--lime);border-radius:26px;padding:34px 20px 18px;position:relative;box-shadow:0 10px 22px rgba(0,0,0,.12)}
+.box.dark{background:linear-gradient(170deg,#7cbf8d,#3f8f74);color:#fff;border-color:#c9ef8b}
+.box.olive{background:linear-gradient(170deg,#c3d56e,#a2bb4c)}
+.box h3{position:absolute;top:-20px;left:18px;margin:0;background:var(--lime);color:var(--green-d);font-family:"Lilita One";font-weight:400;
+  font-size:1.2rem;padding:7px 22px;border-radius:999px;border:3px solid var(--lime-d);box-shadow:0 4px 10px rgba(0,0,0,.12);letter-spacing:.3px}
+.box h3.g{background:var(--green);color:#fff;border-color:#2b6328}
+.box p,.box li{font-weight:700;line-height:1.5;margin:.35em 0}
+.box ul{padding-left:1.2em;margin:0}
+.full{grid-column:1/-1}
+.modules{display:grid;grid-template-columns:repeat(4,1fr);gap:12px;margin-top:8px}
+.mod{background:#f6fbcf;border-radius:18px;padding:14px 8px;text-align:center;font-weight:900;box-shadow:inset 0 -4px 0 rgba(0,0,0,.08)}
+.mod i{display:block;font-style:normal;font-size:2.2rem;margin-bottom:6px}
+.checks{list-style:none;padding:0!important}
+.checks li{position:relative;padding-left:34px}
+.checks li::before{content:"✔";position:absolute;left:0;top:-2px;font-size:1.35rem;color:#5aa02c;text-shadow:0 1px 0 #fff}
+.sdg{display:flex;align-items:center;gap:14px}
+.sdg img{width:46%;height:auto;border-radius:16px}
+.tiles{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+.tile{background:#fff;border-radius:22px;padding:16px 12px;text-align:center;font-weight:800;box-shadow:0 4px 10px rgba(0,0,0,.08)}
+.tile i{display:block;font-style:normal;font-size:1.9rem;margin-bottom:6px}
+.tile b{display:block;color:var(--green);font-family:"Lilita One";font-weight:400;font-size:1.08rem;margin-bottom:4px}
+.tile small{font-size:.92rem;font-weight:700;color:#3a5137}
+
+.foot{display:flex;align-items:center;gap:16px;justify-content:space-between;background:var(--cream);border-radius:22px;margin-top:26px;padding:14px 18px;border:3px solid #fff;box-shadow:0 8px 20px rgba(0,0,0,.12)}
+.foot ul{list-style:none;margin:0;padding:0;font-weight:800;font-size:.95rem}
+.foot li{margin:4px 0}
+.foot .scan{display:flex;align-items:center;gap:14px}
+.foot .scan b{font-family:"Lilita One";font-weight:400;color:#e0457b;font-size:1.35rem;line-height:1.05;text-align:right;text-shadow:0 2px 0 #fff}
+.foot .scan img{width:110px;height:110px;background:#fff;padding:6px;border-radius:12px}
+.hills{display:block;width:100%;height:auto;margin-top:-40px;pointer-events:none}
+
+/* reveal on scroll */
+.rv{opacity:0;transform:translateY(26px);transition:opacity .7s ease,transform .7s ease}
+.rv.in{opacity:1;transform:none}
+@media (prefers-reduced-motion:reduce){.rv{opacity:1;transform:none;transition:none}.deco,.title img.tajuk{animation:none}}
+
+@media (max-width:1120px){.deco{display:none}}
+@media (max-width:720px){
+  .grid{grid-template-columns:1fr;gap:28px}
+  .modules,.tiles{grid-template-columns:1fr 1fr}
+  .sdg{flex-direction:column}.sdg img{width:70%}
+  .foot{flex-direction:column;text-align:center}
+  .foot .scan b{text-align:center}
+  .topbar span{display:none}
+}
+@media print{
+  .topbar,.deco{display:none}
+  body{background:#fff}
+  .rv{opacity:1;transform:none}
+  .box,.group,.foot,.logos{box-shadow:none;break-inside:avoid}
+}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <a class="back" href="./">← Laman utama</a>
+  <span>Poster SihatQuest · Kumpulan ASTRA</span>
+  <button type="button" onclick="window.print()">🖨️ Cetak / PDF</button>
+</div>
+
+<article class="poster">
+  <img class="deco l" src="assets/poster/alpukat.webp" alt="" style="top:40px;width:150px">
+  <img class="deco r" src="assets/poster/strawberi.webp" alt="" style="top:20px;width:140px;animation-delay:-2s">
+  <img class="deco l" src="assets/poster/salmon.webp" alt="" style="top:560px;width:140px;animation-delay:-1s">
+  <img class="deco r" src="assets/poster/timun.webp" alt="" style="top:330px;width:150px;animation-delay:-3s">
+  <img class="deco r" src="assets/poster/telur.webp" alt="" style="top:700px;width:130px;animation-delay:-4s">
+  <img class="deco l" src="assets/poster/ubi.webp" alt="" style="top:1150px;width:140px;animation-delay:-2.5s">
+  <img class="deco r" src="assets/poster/brokoli.webp" alt="" style="top:1450px;width:120px;animation-delay:-1.5s">
+  <img class="deco l" src="assets/poster/salad.webp" alt="" style="top:1900px;width:150px;animation-delay:-3.5s">
+  <img class="deco r" src="assets/poster/nasi.webp" alt="" style="top:2250px;width:150px;animation-delay:-.5s">
+
+  <div class="logos"><img src="assets/poster/logo_usm_iicesd.webp" alt="Universiti Sains Malaysia dan IIC-ESD" width="900" height="191"></div>
+
+  <header class="title">
+    <h1 style="margin:0"><img class="tajuk" src="assets/poster/tajuk.webp" alt="SihatQuest" width="1000" height="322"></h1>
+    <div class="ribbon"><b>“Langkah Kecil, Perubahan Besar!”</b></div>
+    <p class="sub">Inovasi Pendidikan Digital Terbilang Berteraskan SDG3 &amp; Education for Sustainable Development (ESD)</p>
+  </header>
+
+  <div class="team rv">
+    <img src="assets/poster/foto1.webp" alt="Ahli Kumpulan ASTRA">
+    <img src="assets/poster/foto2.webp" alt="Ahli Kumpulan ASTRA">
+    <img src="assets/poster/foto3.webp" alt="Ahli Kumpulan ASTRA">
+    <img src="assets/poster/foto4.webp" alt="Ahli Kumpulan ASTRA">
+  </div>
+  <section class="group rv">
+    <img class="astra" src="assets/poster/logo_astra.webp" alt="Logo Kumpulan ASTRA">
+    <h2>Kumpulan ASTRA (Tutorial 3) · PGT101 Inovasi Pendidikan</h2>
+    <p>Nurul Atiqah Husna binti Azli · Nur Miza Najwa binti Jisam · Fretty Mokuni · Nik Abdul Aziz bin Abd Patah</p>
+    <p>Pensyarah: Prof. Dr. Hairul Nizam Ismail</p>
+  </section>
+
+  <div class="grid">
+    <section class="box rv">
+      <h3>Abstrak Inovasi</h3>
+      <p><b>SihatQuest</b> ialah ekosistem pembelajaran digital interaktif yang menggabungkan permainan lompat halangan, simulator gaya hidup, podcast kesihatan dan Apps Minda Sihat untuk meningkatkan minat murid terhadap pemakanan sihat dan kecergasan fizikal.</p>
+    </section>
+    <section class="box rv">
+      <h3 class="g">Pernyataan Masalah</h3>
+      <ul>
+        <li>Sekitar 80% murid tidak mempunyai pengetahuan tentang pemakanan sihat.</li>
+        <li>Ramai murid gemar makanan tinggi gula dan makanan segera.</li>
+        <li>Gaya hidup sedentari (risiko obesiti &amp; penyakit kronik).</li>
+      </ul>
+    </section>
+
+    <section class="box dark full rv">
+      <h3 class="g">Penerangan Produk / Inovasi</h3>
+      <p>4 Modul Utama SihatQuest:</p>
+      <div class="modules" style="color:var(--ink)">
+        <div class="mod"><i>🎮</i>Permainan Interaktif &amp; Edukasi</div>
+        <div class="mod"><i>📱</i>Pemantauan Gaya Hidup Sihat</div>
+        <div class="mod"><i>🎙️</i>Podcast Kesihatan Interaktif</div>
+        <div class="mod"><i>🤖</i>Apps Minda Sihat (AI)</div>
+      </div>
+    </section>
+
+    <section class="box olive rv">
+      <h3>Objektif Inovasi</h3>
+      <ul class="checks">
+        <li>Meningkatkan minat murid terhadap pemakanan sihat &amp; gaya hidup aktif.</li>
+        <li>Menyampaikan info kesihatan melalui podcast yang mudah difahami.</li>
+        <li>Membolehkan murid memantau pemakanan, aktiviti &amp; kesejahteraan minda dengan aplikasi AI.</li>
+      </ul>
+    </section>
+    <section class="box rv">
+      <h3 class="g">Kepentingan ESD &amp; SDG</h3>
+      <div class="sdg">
+        <img src="assets/poster/sdg3.webp" alt="SDG 3: Kesihatan Baik dan Kesejahteraan">
+        <p>Kesihatan diri sebagai <b>aset pembangunan lestari</b> (ESD).</p>
+      </div>
+    </section>
+
+    <section class="box full rv">
+      <h3>Nilai Tambah / Kelebihan</h3>
+      <div class="tiles">
+        <div class="tile"><i>🏆</i>Pembelajaran melalui gamifikasi</div>
+        <div class="tile"><i>🌍</i>Akses mudah di mana-mana sahaja</div>
+        <div class="tile"><i>👨‍👩‍👧</i>Sesuai untuk semua peringkat umur</div>
+        <div class="tile"><i>😊</i>Mesra pengguna untuk semua murid</div>
+      </div>
+    </section>
+
+    <section class="box dark full rv">
+      <h3 class="g">Kerangka Teori</h3>
+      <div class="tiles">
+        <div class="tile"><b>Behaviorisme</b><small>Melalui gamifikasi, ia dapat meningkatkan pengetahuan pemakanan &amp; gaya hidup sihat.</small></div>
+        <div class="tile"><b>Pembelajaran Kognitif Sosial</b><small>Dapat meningkatkan kefahaman murid melalui pemerhatian.</small></div>
+        <div class="tile"><b>Perkembangan Kognitif</b><small>Menggalakkan pembelajaran aktif tentang pemakanan &amp; gaya hidup sihat.</small></div>
+        <div class="tile"><b>Pemprosesan Maklumat</b><small>Meningkatkan ingatan murid tentang amalan gaya hidup sihat.</small></div>
+      </div>
+    </section>
+
+    <section class="box rv">
+      <h3>Impak &amp; Kegunaan</h3>
+      <ul>
+        <li><b>Meningkatkan kesedaran nutrisi:</b> murid dapat belajar membezakan makanan berkhasiat dengan pilihan tinggi gula dan makanan segera.</li>
+        <li><b>Mencegah obesiti:</b> mengurangkan tabiat pengambilan makanan yang berisiko mendapatkan penyakit sejak awal.</li>
+        <li><b>Generasi muda cergas &amp; ceria:</b> pengalaman pembelajaran yang menyeronokkan melalui gamifikasi serta galakan untuk bersenam.</li>
+      </ul>
+    </section>
+    <section class="box dark rv">
+      <h3 class="g">Potensi Pengkomersialan</h3>
+      <ul>
+        <li><b>Modul BBM Sekolah:</b> dijadikan Bahan Bantu Mengajar untuk guru dan murid di sekolah bagi subjek kesihatan atau kokurikulum.</li>
+        <li><b>Multi-Platform (Web &amp; Mudah Alih):</b> mudah diakses di mana-mana bagi menjangkau pengguna yang lebih luas.</li>
+        <li><b>Kerjasama strategik (KKM &amp; NGO):</b> boleh berkolaborasi dengan agensi kesihatan dan NGO bagi menjayakan kempen kesedaran dalam skala besar.</li>
+      </ul>
+    </section>
+  </div>
+
+  <footer class="foot rv">
+    <ul>
+      <li>🌐 nikabdulaziz06-art.github.io/pgt101</li>
+      <li>🏛️ Universiti Sains Malaysia (USM)</li>
+    </ul>
+    <div class="scan"><b>Imbas untuk<br>demo interaktif</b><img src="assets/img/qr_web_pgt101.png" alt="Kod QR laman web SihatQuest"></div>
+  </footer>
+</article>
+
+<script>
+(function(){
+  var els=document.querySelectorAll('.rv');
+  if(!('IntersectionObserver' in window)){els.forEach(function(e){e.classList.add('in')});return;}
+  var io=new IntersectionObserver(function(es){es.forEach(function(e){if(e.isIntersecting){e.target.classList.add('in');io.unobserve(e.target);}})},{threshold:.12});
+  els.forEach(function(e){io.observe(e)});
+  window.addEventListener('beforeprint',function(){els.forEach(function(e){e.classList.add('in')})});
+})();
+</script>
+</body>
+</html>

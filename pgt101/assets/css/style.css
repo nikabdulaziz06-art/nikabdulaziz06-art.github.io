@@ -383,3 +383,10 @@ body.intro-open .to-top { display: none; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* menu muat satu baris pada skrin sederhana */
+.logo { white-space: nowrap; }
+@media (min-width: 981px) and (max-width: 1240px) {
+  .nav-links { gap: .1rem; flex-wrap: nowrap; }
+  .nav-links a { padding: .4rem .55rem; font-size: .92rem; white-space: nowrap; }
+}
